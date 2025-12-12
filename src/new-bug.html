@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Создание нового отчета об ошибке в системе BugTracker">
+    <title>Новый баг - BugTracker</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="static/style.css">
+	<!-- Добавить в head всех страниц -->
+<!-- Подключение jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Подключение jQuery UI (опционально, для дополнительных эффектов) -->
+<script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"></script>
+<!-- Подключение основного файла jQuery -->
+<script src="{{url_for('static', filename='scripts-jquery.js')}}"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="bg-primary text-white py-3 shadow">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">BugTracker</h1>
+                    <p class="mb-0 opacity-75">Система учета и отслеживания ошибок</p>
+                </div>
+                <div class="d-none d-md-block">
+                    <span class="badge bg-light text-dark">Версия 2.1.0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index">
+                            <i class="bi bi-house-door me-1"></i>Главная
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="bugs">
+                            <i class="bi bi-bug me-1"></i>Баги
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="new-bug">
+                            <i class="bi bi-plus-circle me-1"></i>Новый баг
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reports">
+                            <i class="bi bi-bar-chart me-1"></i>Отчеты
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile">
+                            <i class="bi bi-person me-1"></i>Профиль
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about">
+                            <i class="bi bi-info-circle me-1"></i>О системе
+                        </a>
+                    </li>
+                </ul>
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i>Иванов А.
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="profile">Профиль</a></li>
+                            <li><a class="dropdown-item" href="#">Настройки</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">Выйти</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        <!-- Page Header -->
+        <section class="mb-4">
+            <div class="row">
+                <div class="col-12">
+                    <div>
+                        <h2 class="h4 text-primary mb-1">Создание нового бага</h2>
+                        <p class="text-muted mb-0">Заполните форму для регистрации новой ошибки</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="row">
+            <!-- Bug Form -->
+            <div class="col-lg-8">
+                <section class="mb-5">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h3 class="h5 mb-0">Информация о баге</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="new-bug-form">
+                                <div class="row mb-3">
+                                    <div class="col-md-8">
+                                        <label for="bugTitle" class="form-label">Заголовок *</label>
+                                        <input type="text" class="form-control" id="bugTitle" placeholder="Краткое описание проблемы" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="bugProject" class="form-label">Проект *</label>
+                                        <select class="form-select" id="bugProject" required>
+                                            <option value="">Выберите проект</option>
+                                            <option value="project1">Веб-сайт компании</option>
+                                            <option value="project2">Мобильное приложение</option>
+                                            <option value="project3">Внутренняя CRM система</option>
+                                            <option value="project4">API сервис</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="bugDescription" class="form-label">Подробное описание *</label>
+                                    <textarea class="form-control" id="bugDescription" rows="5" placeholder="Подробное описание проблемы, шаги для воспроизведения, ожидаемый и фактический результат" required></textarea>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="bugComponent" class="form-label">Компонент</label>
+                                        <select class="form-select" id="bugComponent">
+                                            <option value="">Выберите компонент</option>
+                                            <option value="ui">Пользовательский интерфейс</option>
+                                            <option value="backend">Серверная часть</option>
+                                            <option value="database">База данных</option>
+                                            <option value="api">API</option>
+                                            <option value="security">Безопасность</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="bugPriority" class="form-label">Приоритет *</label>
+                                        <select class="form-select" id="bugPriority" required>
+                                            <option value="">Выберите приоритет</option>
+                                            <option value="critical">Критический</option>
+                                            <option value="high">Высокий</option>
+                                            <option value="medium">Средний</option>
+                                            <option value="low">Низкий</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="bugSeverity" class="form-label">Серьезность</label>
+                                        <select class="form-select" id="bugSeverity">
+                                            <option value="blocker">Блокирующая</option>
+                                            <option value="critical">Критическая</option>
+                                            <option value="major">Значительная</option>
+                                            <option value="normal" selected>Обычная</option>
+                                            <option value="minor">Незначительная</option>
+                                            <option value="trivial">Тривиальная</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="bugAssignee" class="form-label">Назначить на</label>
+                                        <select class="form-select" id="bugAssignee">
+                                            <option value="">-- Не назначено --</option>
+                                            <option value="user1">Иванов А. (Frontend)</option>
+                                            <option value="user2">Петрова М. (Backend)</option>
+                                            <option value="user3">Сидоров В. (Базы данных)</option>
+                                            <option value="user4">Козлова Е. (Тестирование)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="bugAttachments" class="form-label">Прикрепленные файлы</label>
+                                    <input class="form-control" type="file" id="bugAttachments" multiple>
+                                    <div class="form-text">Можно прикрепить скриншоты, логи или другие файлы, связанные с ошибкой</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="bugTags" class="form-label">Теги</label>
+                                    <input type="text" class="form-control" id="bugTags" placeholder="Введите теги через запятую">
+                                    <div class="form-text">Например: ui, mobile, performance, security</div>
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2">
+                                    <button type="reset" class="btn btn-outline-secondary">Очистить форму</button>
+                                    <a href="bugs" class="btn btn-outline-secondary">Отмена</a>
+                                    <button type="submit" class="btn btn-primary">Создать баг</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Help Sidebar -->
+            <div class="col-lg-4">
+                <aside class="card shadow-sm">
+                    <div class="card-header bg-light">
+                        <h3 class="h5 mb-0">Помощь по заполнению формы</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item px-0">
+                                <strong>Заголовок:</strong> Должен кратко и точно описывать проблему
+                            </li>
+                            <li class="list-group-item px-0">
+                                <strong>Описание:</strong> Включите шаги для воспроизведения ошибки, ожидаемый и фактический результат
+                            </li>
+                            <li class="list-group-item px-0">
+                                <strong>Приоритет:</strong> Определяет срочность исправления ошибки
+                            </li>
+                            <li class="list-group-item px-0">
+                                <strong>Серьезность:</strong> Определяет влияние ошибки на работу системы
+                            </li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <div class="card shadow-sm mt-4">
+                    <div class="card-header bg-light">
+                        <h3 class="h5 mb-0">Полезные советы</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Включайте скриншоты</strong> - они помогают быстрее понять проблему
+                        </div>
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Указывайте точные шаги</strong> для воспроизведения ошибки
+                        </div>
+                        <div class="alert alert-success">
+                            <i class="bi bi-lightbulb me-2"></i>
+                            <strong>Описывайте окружение</strong> - ОС, браузер, версия приложения
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+		<!-- Вставить этот код в форму создания бага -->
+<div class="card shadow-sm mt-3">
+    <div class="card-header bg-light">
+        <h4 class="h6 mb-0">Дополнительные возможности (jQuery)</h4>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <button class="btn btn-outline-primary w-100" id="template-ui-btn">
+                    <i class="bi bi-file-earmark-plus me-2"></i>Шаблон UI бага
+                </button>
+            </div>
+            <div class="col-md-4 mb-3">
+                <button class="btn btn-outline-success w-100" id="template-performance-btn">
+                    <i class="bi bi-speedometer2 me-2"></i>Шаблон производительности
+                </button>
+            </div>
+            <div class="col-md-4 mb-3">
+                <button class="btn btn-outline-info w-100" id="estimate-complexity-btn">
+                    <i class="bi bi-calculator me-2"></i>Оценить сложность
+                </button>
+            </div>
+        </div>
+
+        <!-- Интерактивная проверка перед отправкой -->
+        <div class="alert alert-info" id="formCheckAlert" style="display: none;">
+            <i class="bi bi-info-circle me-2"></i>
+            <span id="formCheckMessage"></span>
+        </div>
+
+        <!-- Прогресс заполнения формы -->
+        <div class="mt-3">
+            <label class="form-label">Заполнение формы:</label>
+            <div class="progress">
+                <div id="formProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+            </div>
+            <small class="text-muted" id="progressText">0% заполнено</small>
+        </div>
+
+        <!-- Префикс для ID бага -->
+        <div class="mt-3">
+            <label class="form-label">Префикс ID бага:</label>
+            <div class="input-group">
+                <input type="text" class="form-control" id="bugPrefix" value="BUG" placeholder="Префикс">
+                <button class="btn btn-outline-secondary" type="button" id="generate-bug-id">
+                    Сгенерировать ID
+                </button>
+            </div>
+            <div class="mt-2">
+                <span id="generatedBugId" class="badge bg-secondary">ID не сгенерирован</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- jQuery код для этой формы (можно вставить в отдельный файл или в script тег) -->
+<script>
+$(document).ready(function() {
+    // Инициализация обработчиков для дополнительных кнопок
+    $('#template-ui-btn').click(function() {
+        addTemplate('ui-bug');
+    });
+
+    $('#template-performance-btn').click(function() {
+        addTemplate('performance');
+    });
+
+    $('#estimate-complexity-btn').click(function() {
+        estimateComplexity();
+    });
+
+    $('#generate-bug-id').click(function() {
+        generateBugId();
+    });
+
+    // Отслеживание заполнения формы
+    const formElements = ['bugTitle', 'bugDescription', 'bugProject', 'bugPriority'];
+
+    formElements.forEach(function(elementId) {
+        $('#' + elementId).on('input change', function() {
+            updateFormProgress();
+        });
+    });
+
+    // Проверка формы перед отправкой
+    $('#new-bug-form').submit(function(event) {
+        // Проверка наличия скриншотов для критических багов
+        const priority = $('#bugPriority').val();
+        if (priority === 'critical') {
+            const fileInput = document.getElementById('bugAttachments');
+            if (fileInput.files.length === 0) {
+                if (!confirm('Для критических багов рекомендуется добавлять скриншоты. Продолжить без скриншотов?')) {
+                    event.preventDefault();
+                    $('#bugAttachments').focus();
+                    return false;
+                }
+            }
+        }
+        return true;
+    });
+
+    // Drag and drop для загрузки файлов
+    $('#bugAttachments').on('dragover', function(e) {
+        e.preventDefault();
+        $(this).closest('.form-group').addClass('drag-over');
+    }).on('dragleave', function(e) {
+        e.preventDefault();
+        $(this).closest('.form-group').removeClass('drag-over');
+    }).on('drop', function(e) {
+        e.preventDefault();
+        $(this).closest('.form-group').removeClass('drag-over');
+
+        const files = e.originalEvent.dataTransfer.files;
+        if (files.length > 0) {
+            // Обновляем input file
+            $(this).prop('files', files);
+
+            // Показываем уведомление
+            showNotification(`Загружено ${files.length} файл(ов)`, 'success');
+
+            // Запускаем событие change
+            $(this).trigger('change');
+        }
+    });
+});
+
+function addTemplate(templateType) {
+    const templates = {
+        'ui-bug': {
+            title: 'Ошибка пользовательского интерфейса',
+            description: 'Шаги для воспроизведения:\n1. Откройте страницу\n2. Нажмите на кнопку\n3. Обратите внимание на ошибку\n\nОжидаемый результат:\nПравильное отображение элементов\n\nФактический результат:\nНекорректное отображение/поведение'
+        },
+        'performance': {
+            title: 'Проблема с производительностью',
+            description: 'Шаги для воспроизведения:\n1. Выполните действие X\n2. Измерьте время отклика\n3. Повторите несколько раз\n\nОжидаемый результат:\nВремя отклика < 2 секунд\n\nФактический результат:\nВремя отклика > 5 секунд\n\nДополнительная информация:\nПроцессор: X%, Память: Y МБ'
+        }
+    };
+
+    const template = templates[templateType];
+    if (template) {
+        $('#bugTitle').val(template.title);
+        $('#bugDescription').val(template.description);
+        updateFormProgress();
+
+        // Показываем уведомление с анимацией
+        const $notification = $('<div>').addClass('alert alert-success alert-dismissible fade show')
+            .html(`Шаблон "${templateType}" применен <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`)
+            .hide();
+
+        $('.card-body').prepend($notification);
+        $notification.fadeIn();
+
+        // Автоматическое скрытие через 3 секунды
+        setTimeout(function() {
+            $notification.fadeOut(function() {
+                $(this).remove();
+            });
+        }, 3000);
+    }
+}
+
+function updateFormProgress() {
+    let filledFields = 0;
+    const totalFields = 4; // Основные обязательные поля
+
+    if ($('#bugTitle').val().trim().length >= 10) filledFields++;
+    if ($('#bugDescription').val().trim().length >= 30) filledFields++;
+    if ($('#bugProject').val()) filledFields++;
+    if ($('#bugPriority').val()) filledFields++;
+
+    const progress = (filledFields / totalFields) * 100;
+    const $progressBar = $('#formProgress');
+    const $progressText = $('#progressText');
+
+    $progressBar.css('width', progress + '%');
+    $progressText.text(progress.toFixed(0) + '% заполнено');
+
+    // Меняем цвет в зависимости от прогресса
+    $progressBar.removeClass('bg-danger bg-warning bg-success');
+    if (progress < 50) {
+        $progressBar.addClass('bg-danger');
+    } else if (progress < 100) {
+        $progressBar.addClass('bg-warning');
+    } else {
+        $progressBar.addClass('bg-success');
+    }
+
+    // Анимация прогресс-бара
+    $progressBar.animate({width: progress + '%'}, 300);
+}
+
+function estimateComplexity() {
+    const title = $('#bugTitle').val();
+    const description = $('#bugDescription').val();
+    const priority = $('#bugPriority').val();
+
+    if (!title || title.length < 5) {
+        alert('Введите заголовок для оценки сложности');
+        return;
+    }
+
+    // Простая эвристика для оценки сложности
+    let complexity = 1; // базовая сложность
+
+    // Учитываем длину описания
+    if (description.length > 500) complexity++;
+    if (description.length > 1000) complexity++;
+
+    // Учитываем приоритет
+    if (priority === 'critical') complexity += 2;
+    if (priority === 'high') complexity += 1;
+
+    // Учитываем ключевые слова в заголовке
+    const keywords = ['падает', 'крашится', 'зависает', 'утечка', 'безопасность'];
+    keywords.forEach(function(keyword) {
+        if (title.toLowerCase().includes(keyword)) {
+            complexity++;
+        }
+    });
+
+    // Ограничиваем сложность от 1 до 5
+    complexity = Math.max(1, Math.min(5, complexity));
+
+    const complexityText = ['Очень низкая', 'Низкая', 'Средняя', 'Высокая', 'Очень высокая'][complexity - 1];
+
+    // Показываем результат с анимацией
+    const $alertDiv = $('#formCheckAlert');
+    const $messageDiv = $('#formCheckMessage');
+
+    $messageDiv.text(`Оценка сложности исправления: ${complexity}/5 (${complexityText})`);
+    $alertDiv.slideDown();
+
+    // Автоматически скрываем через 10 секунд
+    setTimeout(function() {
+        $alertDiv.slideUp();
+    }, 10000);
+}
+
+function generateBugId() {
+    const prefix = $('#bugPrefix').val() || 'BUG';
+    const randomNum = Math.floor(100 + Math.random() * 900);
+    const bugId = `${prefix}-${randomNum}`;
+
+    $('#generatedBugId')
+        .removeClass('bg-secondary')
+        .addClass('bg-primary')
+        .text(bugId)
+        .fadeIn()
+        .effect('highlight', {color: '#d1ecf1'}, 1000);
+
+    // Копируем в буфер обмена
+    navigator.clipboard.writeText(bugId).then(function() {
+        showNotification(`ID ${bugId} скопирован в буфер обмена`, 'success');
+    });
+}
+
+function showNotification(message, type) {
+    // Используем функцию из основного файла
+    if (typeof window.showNotification === 'function') {
+        window.showNotification(message, type);
+    } else {
+        // Фолбэк
+        alert(message);
+    }
+}
+</script>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2023 BugTracker - Система учета багов. Все права защищены.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <address class="mb-0">
+                        Контакты: <a href="mailto:support@bugtracker.com" class="text-white">support@bugtracker.com</a>
+                    </address>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<!-- В форму на странице new-bug.html добавьте следующий JavaScript -->
+<script>
+$(document).ready(function() {
+    // Загружаем данные для выпадающих списков
+    loadFormData();
+
+    $('#new-bug-form').submit(function(e) {
+        e.preventDefault();
+
+        // Собираем данные формы
+        const formData = {
+            title: $('#bugTitle').val(),
+            description: $('#bugDescription').val(),
+            project_id: $('#bugProject').val() || null,
+            component_id: $('#bugComponent').val() || null,
+            priority: $('#bugPriority').val(),
+            severity: $('#bugSeverity').val(),
+            assigned_to: $('#bugAssignee').val() || null,
+            tags: $('#bugTags').val().split(',').map(tag => tag.trim()).filter(tag => tag)
+        };
+
+        // Валидация
+        if (!formData.title || formData.title.length < 10) {
+            showNotification('Заголовок должен содержать не менее 10 символов', 'danger');
+            return;
+        }
+
+        if (!formData.description || formData.description.length < 30) {
+            showNotification('Описание должно содержать не менее 30 символов', 'danger');
+            return;
+        }
+
+        // Отправка на сервер
+        submitBug(formData);
+    });
+
+    async function loadFormData() {
+        try {
+            const response = await fetch('/api/data');
+            const data = await response.json();
+
+            if (data.success) {
+                // Заполняем проекты
+                const projectSelect = $('#bugProject');
+                data.data.projects.forEach(project => {
+                    projectSelect.append(`<option value="${project.id}">${project.name}</option>`);
+                });
+
+                // Заполняем исполнителей
+                const assigneeSelect = $('#bugAssignee');
+                data.data.users.forEach(user => {
+                    assigneeSelect.append(`<option value="${user.id}">${user.full_name} (${user.position})</option>`);
+                });
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки данных:', error);
+        }
+    }
+
+    async function submitBug(bugData) {
+        const submitBtn = $('button[type="submit"]');
+        const originalText = submitBtn.html();
+
+        submitBtn.html('<span class="spinner-border spinner-border-sm"></span> Создание...');
+        submitBtn.prop('disabled', true);
+
+        try {
+            const response = await fetch('/api/bugs', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(bugData)
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showNotification('Баг успешно создан!', 'success');
+                setTimeout(() => {
+                    window.location.href = '/bugs';
+                }, 1500);
+            } else {
+                showNotification(data.error || 'Ошибка создания бага', 'danger');
+                submitBtn.html(originalText);
+                submitBtn.prop('disabled', false);
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            showNotification('Ошибка соединения с сервером', 'danger');
+            submitBtn.html(originalText);
+            submitBtn.prop('disabled', false);
+        }
+    }
+
+    function showNotification(message, type) {
+        // Реализация уведомления
+    }
+});
+</script>
+</body>
+</html>

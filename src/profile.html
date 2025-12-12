@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль разработчика - BugTracker</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="static/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .profile-header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: -50px;
+            position: relative;
+        }
+        .avatar-container {
+            width: 120px;
+            height: 120px;
+            border: 5px solid white;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .stat-card {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .activity-item {
+            border-left: 3px solid #0d6efd;
+            padding-left: 15px;
+            margin-bottom: 15px;
+        }
+        .activity-item.system {
+            border-left-color: #6c757d;
+        }
+        .activity-item.success {
+            border-left-color: #28a745;
+        }
+        .activity-item.warning {
+            border-left-color: #ffc107;
+        }
+        .skill-bar {
+            height: 8px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .achievement-badge {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 30px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        .project-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            margin: 2px;
+            background-color: #e9ecef;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        .priority-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .priority-critical { background-color: #dc3545; }
+        .priority-high { background-color: #ffc107; }
+        .priority-medium { background-color: #17a2b8; }
+        .priority-low { background-color: #28a745; }
+        .chart-mini {
+            height: 120px;
+        }
+    </style>
+</head>
+<body>
+    <header class="bg-primary text-white py-3 shadow">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">BugTracker</h1>
+                    <p class="mb-0 opacity-75">Система учета и отслеживания ошибок</p>
+                </div>
+                <div class="d-none d-md-block">
+                    <span class="badge bg-light text-dark">Версия 2.1.0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-house-door me-1"></i>Главная</a></li>
+                    <li class="nav-item"><a class="nav-link" href="bugs"><i class="bi bi-bug me-1"></i>Баги</a></li>
+                    <li class="nav-item"><a class="nav-link" href="new-bug"><i class="bi bi-plus-circle me-1"></i>Новый баг</a></li>
+                    <li class="nav-item"><a class="nav-link" href="reports"><i class="bi bi-bar-chart me-1"></i>Отчеты</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="profile"><i class="bi bi-person me-1"></i>Профиль</a></li>
+                    <li class="nav-item"><a class="nav-link" href="about"><i class="bi bi-info-circle me-1"></i>О системе</a></li>
+                </ul>
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i>Иванов А.
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="profile">Профиль</a></li>
+                            <li><a class="dropdown-item" href="#settingsModal" data-bs-toggle="modal">Настройки</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">Выйти</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        <!-- Шапка профиля -->
+        <div class="profile-header mb-5">
+            <div class="row align-items-center">
+                <div class="col-auto">
+                    <div class="avatar-container">
+                        <img src="https://ui-avatars.com/api/?name=Иванов+Алексей&background=0D8ABC&color=fff&size=120"
+                             alt="Аватар" class="w-100 h-100">
+                    </div>
+                </div>
+                <div class="col">
+                    <h1 class="h3 mb-1" id="userFullName">Иванов Алексей</h1>
+                    <p class="mb-2 opacity-75" id="userPosition">Frontend разработчик</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-light text-dark">
+                            <i class="bi bi-building me-1"></i><span id="userDepartment">Разработка</span>
+                        </span>
+                        <span class="badge bg-light text-dark">
+                            <i class="bi bi-envelope me-1"></i><span id="userEmail">a.ivanov@company.com</span>
+                        </span>
+                        <span class="badge bg-light text-dark">
+                            <i class="bi bi-telephone me-1"></i><span id="userPhone">+7 (123) 456-78-90</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                        <i class="bi bi-pencil me-1"></i>Редактировать
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <!-- Левая колонка - Основная статистика -->
+            <div class="col-lg-8">
+                <!-- Карточки статистики -->
+                <div class="row mb-4">
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card stat-card bg-primary text-white">
+                            <div class="card-body text-center">
+                                <div class="h2 mb-0" id="createdBugs">0</div>
+                                <small>Создано багов</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card stat-card bg-info text-white">
+                            <div class="card-body text-center">
+                                <div class="h2 mb-0" id="assignedBugs">0</div>
+                                <small>Назначено багов</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card stat-card bg-success text-white">
+                            <div class="card-body text-center">
+                                <div class="h2 mb-0" id="resolvedBugs">0</div>
+                                <small>Исправлено багов</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="card stat-card bg-warning text-white">
+                            <div class="card-body text-center">
+                                <div class="h2 mb-0" id="avgResolutionTime">0</div>
+                                <small>Ср. время исправления (дней)</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Прогресс по проектам -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="bi bi-diagram-3 me-2"></i>Работа над проектами</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="projectsList">
+                            <!-- Проекты будут загружены через JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Активность пользователя -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>История активности</h5>
+                        <span class="badge bg-primary" id="activityCount">0 действий</span>
+                    </div>
+                    <div class="card-body">
+                        <div id="activityTimeline">
+                            <!-- Активность будет загружена через JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Баги требующие внимания -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Требуют внимания</h5>
+                        <span class="badge bg-danger" id="attentionCount">0 багов</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Заголовок</th>
+                                        <th>Проект</th>
+                                        <th>Приоритет</th>
+                                        <th>Статус</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attentionBugsTable">
+                                    <tr><td colspan="5" class="text-center">Загрузка...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая колонка - Дополнительная информация -->
+            <div class="col-lg-4">
+                <!-- Достижения -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="bi bi-award me-2"></i>Достижения</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="achievementsList" class="text-center">
+                            <!-- Достижения будут загружены через JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Статистика по приоритетам -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Распределение по приоритетам</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container chart-mini">
+                            <canvas id="priorityChart"></canvas>
+                        </div>
+                        <div id="priorityStats" class="mt-3">
+                            <!-- Статистика приоритетов -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Недавние комментарии -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="bi bi-chat-left-text me-2"></i>Недавние комментарии</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="recentComments">
+                            <!-- Комментарии будут загружены через JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Эффективность по неделям -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Эффективность по неделям</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container chart-mini">
+                            <canvas id="weeklyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Информация о профиле -->
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Информация о профиле</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <small class="text-muted">Дата регистрации</small>
+                            <div id="registrationDate">Загрузка...</div>
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted">Последняя активность</small>
+                            <div id="lastActivity">Загрузка...</div>
+                        </div>
+                        <div>
+                            <small class="text-muted">О себе</small>
+                            <div id="userBio" class="text-muted">Загрузка...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно редактирования профиля -->
+    <div class="modal fade" id="editProfileModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Редактирование профиля</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editProfileForm">
+                        <div class="mb-3">
+                            <label class="form-label">Полное имя</label>
+                            <input type="text" class="form-control" id="editFullName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="editEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Должность</label>
+                            <input type="text" class="form-control" id="editPosition" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Отдел</label>
+                            <input type="text" class="form-control" id="editDepartment" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Телефон</label>
+                            <input type="tel" class="form-control" id="editPhone">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">О себе</label>
+                            <textarea class="form-control" id="editBio" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" id="saveProfileBtn">Сохранить изменения</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2023 BugTracker</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <address class="mb-0">
+                        Контакты: <a href="mailto:support@bugtracker.com" class="text-white">support@bugtracker.com</a>
+                    </address>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    $(document).ready(function() {
+        const USER_ID = 1; // ID Иванова Алексея
+        let userData = null;
+        let charts = {};
+
+        // Загрузка данных профиля
+        loadProfileData();
+
+        // Обработчики событий
+        $('#saveProfileBtn').click(saveProfile);
+
+        async function loadProfileData() {
+            try {
+                showLoading();
+
+                const response = await fetch(`/api/user/${USER_ID}/statistics`);
+                const data = await response.json();
+
+                if (data.success) {
+                    userData = data.statistics;
+
+                    // Обновляем основную информацию
+                    updateProfileInfo(userData.user);
+
+                    // Обновляем статистику
+                    updateStatistics(userData);
+
+                    // Обновляем проекты
+                    updateProjects(userData.projects);
+
+                    // Обновляем активность
+                    updateActivity(userData.activities);
+
+                    // Обновляем баги требующие внимания
+                    updateAttentionBugs(userData.attention_bugs);
+
+                    // Обновляем достижения
+                    updateAchievements(data.achievements);
+
+                    // Обновляем комментарии
+                    updateComments(userData.comments);
+
+                    // Строим графики
+                    buildCharts(userData);
+                } else {
+                    showNotification('Ошибка загрузки данных профиля', 'danger');
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки профиля:', error);
+                showNotification('Ошибка загрузки данных', 'danger');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function updateProfileInfo(user) {
+            $('#userFullName').text(user.full_name);
+            $('#userPosition').text(user.position);
+            $('#userDepartment').text(user.department);
+            $('#userEmail').text(user.email);
+            $('#userPhone').text(user.phone);
+            $('#userBio').text(user.bio || 'Информация не указана');
+
+            // Форматируем даты
+            if (user.created_at) {
+                const regDate = new Date(user.created_at);
+                $('#registrationDate').text(regDate.toLocaleDateString('ru-RU'));
+            }
+
+            // Заполняем форму редактирования
+            $('#editFullName').val(user.full_name);
+            $('#editEmail').val(user.email);
+            $('#editPosition').val(user.position);
+            $('#editDepartment').val(user.department);
+            $('#editPhone').val(user.phone || '');
+            $('#editBio').val(user.bio || '');
+        }
+
+        function updateStatistics(data) {
+            // Основная статистика
+            $('#createdBugs').text(data.created_count || 0);
+            $('#assignedBugs').text(data.total_assigned || 0);
+            $('#resolvedBugs').text(data.resolved_assigned || 0);
+
+            // Среднее время исправления
+            const avgTime = data.resolution_time?.avg_days || 0;
+            $('#avgResolutionTime').text(avgTime.toFixed(1));
+
+            // Количество активностей
+            $('#activityCount').text(`${data.activities?.length || 0} действий`);
+
+            // Последняя активность
+            if (data.activities && data.activities.length > 0) {
+                const lastActivity = new Date(data.activities[0].created_at);
+                $('#lastActivity').text(lastActivity.toLocaleString('ru-RU'));
+            }
+        }
+
+        function updateProjects(projects) {
+            const projectsList = $('#projectsList');
+            projectsList.empty();
+
+            if (projects && projects.length > 0) {
+                projects.forEach(project => {
+                    const progress = Math.min(100, Math.random() * 100); // В реальном приложении считаем прогресс
+
+                    projectsList.append(`
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span><strong>${project.project_name}</strong></span>
+                                <span class="badge bg-primary">${project.bug_count} багов</span>
+                            </div>
+                            <div class="progress skill-bar">
+                                <div class="progress-bar bg-success" style="width: ${progress}%"></div>
+                            </div>
+                            <small class="text-muted">Прогресс: ${progress.toFixed(0)}%</small>
+                        </div>
+                    `);
+                });
+            } else {
+                projectsList.html('<p class="text-muted text-center">Нет данных по проектам</p>');
+            }
+        }
+
+        function updateActivity(activities) {
+            const timeline = $('#activityTimeline');
+            timeline.empty();
+
+            if (activities && activities.length > 0) {
+                activities.forEach(activity => {
+                    const date = new Date(activity.created_at);
+                    const timeAgo = getTimeAgo(date);
+
+                    let icon = 'bi-activity';
+                    let colorClass = '';
+
+                    switch(activity.action) {
+                        case 'Создан':
+                            icon = 'bi-plus-circle';
+                            colorClass = 'success';
+                            break;
+                        case 'Исправлен':
+                            icon = 'bi-check-circle';
+                            colorClass = 'success';
+                            break;
+                        case 'Закрыт':
+                            icon = 'bi-x-circle';
+                            colorClass = 'warning';
+                            break;
+                        case 'Комментарий':
+                            icon = 'bi-chat';
+                            colorClass = 'system';
+                            break;
+                    }
+
+                    timeline.append(`
+                        <div class="activity-item ${colorClass}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <i class="bi ${icon} me-2"></i>
+                                    <strong>${activity.action}</strong>
+                                    ${activity.bug_id ?
+                                        ` - <a href="#" class="text-decoration-none" onclick="viewBug(${activity.bug_id})">${activity.bug_id}</a>` :
+                                        ''}
+                                </div>
+                                <small class="text-muted">${timeAgo}</small>
+                            </div>
+                            ${activity.details ? `<small class="text-muted">${activity.details}</small>` : ''}
+                            ${activity.bug_title ? `<div><small>${activity.bug_title}</small></div>` : ''}
+                        </div>
+                    `);
+                });
+            } else {
+                timeline.html('<p class="text-muted text-center">Активность отсутствует</p>');
+            }
+        }
+
+        function updateAttentionBugs(bugs) {
+            const table = $('#attentionBugsTable');
+            table.empty();
+
+            if (bugs && bugs.length > 0) {
+                $('#attentionCount').text(`${bugs.length} багов`);
+
+                bugs.forEach(bug => {
+                    const priorityClass = `priority-${bug.priority}`;
+                    const priorityText = {
+                        'critical': 'Критический',
+                        'high': 'Высокий',
+                        'medium': 'Средний',
+                        'low': 'Низкий'
+                    }[bug.priority] || bug.priority;
+
+                    table.append(`
+                        <tr>
+                            <td><a href="#" onclick="viewBug(${bug.id})" class="text-decoration-none">${bug.bug_id}</a></td>
+                            <td>${bug.title.substring(0, 50)}${bug.title.length > 50 ? '...' : ''}</td>
+                            <td>${bug.project_name || 'Без проекта'}</td>
+                            <td>
+                                <span class="priority-indicator ${priorityClass}"></span>
+                                ${priorityText}
+                            </td>
+                            <td><span class="badge bg-${bug.status_color}">${bug.status_name}</span></td>
+                        </tr>
+                    `);
+                });
+            } else {
+                $('#attentionCount').text('0 багов');
+                table.html('<tr><td colspan="5" class="text-center text-muted">Нет багов требующих внимания</td></tr>');
+            }
+        }
+
+        function updateAchievements(achievements) {
+            const list = $('#achievementsList');
+            list.empty();
+
+            if (achievements && achievements.length > 0) {
+                achievements.forEach(achievement => {
+                    list.append(`
+                        <div class="mb-3">
+                            <div class="achievement-badge bg-${achievement.color} text-white">
+                                <i class="bi ${achievement.icon}"></i>
+                            </div>
+                            <div>
+                                <strong>${achievement.name}</strong>
+                                <div class="small text-muted">${achievement.description}</div>
+                            </div>
+                        </div>
+                    `);
+                });
+            } else {
+                list.html(`
+                    <div class="text-muted mb-3">
+                        <i class="bi bi-award display-4"></i>
+                        <p class="mt-2">Достижения пока отсутствуют</p>
+                    </div>
+                `);
+            }
+        }
+
+        function updateComments(comments) {
+            const container = $('#recentComments');
+            container.empty();
+
+            if (comments && comments.length > 0) {
+                comments.forEach(comment => {
+                    const date = new Date(comment.created_at);
+                    const timeAgo = getTimeAgo(date);
+
+                    container.append(`
+                        <div class="border-bottom pb-2 mb-2">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <strong class="small">${comment.bug_id}</strong>
+                                <small class="text-muted">${timeAgo}</small>
+                            </div>
+                            <div class="small text-muted mb-1">
+                                ${comment.bug_title ? comment.bug_title.substring(0, 50) + (comment.bug_title.length > 50 ? '...' : '') : ''}
+                            </div>
+                            <div class="small">${comment.content.substring(0, 100)}${comment.content.length > 100 ? '...' : ''}</div>
+                        </div>
+                    `);
+                });
+            } else {
+                container.html('<p class="text-muted text-center">Комментарии отсутствуют</p>');
+            }
+        }
+
+        function buildCharts(data) {
+            // Диаграмма приоритетов
+            if (charts.priorityChart) {
+                charts.priorityChart.destroy();
+            }
+
+            const priorityCtx = document.getElementById('priorityChart').getContext('2d');
+            const priorityStats = data.priority_stats || [];
+
+            if (priorityStats.length > 0) {
+                charts.priorityChart = new Chart(priorityCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: priorityStats.map(p => {
+                            const names = {
+                                'critical': 'Критический',
+                                'high': 'Высокий',
+                                'medium': 'Средний',
+                                'low': 'Низкий'
+                            };
+                            return names[p.priority] || p.priority;
+                        }),
+                        datasets: [{
+                            data: priorityStats.map(p => p.count),
+                            backgroundColor: priorityStats.map(p => {
+                                const colors = {
+                                    'critical': '#dc3545',
+                                    'high': '#ffc107',
+                                    'medium': '#17a2b8',
+                                    'low': '#28a745'
+                                };
+                                return colors[p.priority] || '#6c757d';
+                            }),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+
+                // Обновляем текстовую статистику приоритетов
+                const statsContainer = $('#priorityStats');
+                statsContainer.empty();
+                priorityStats.forEach(stat => {
+                    const priorityName = {
+                        'critical': 'Критический',
+                        'high': 'Высокий',
+                        'medium': 'Средний',
+                        'low': 'Низкий'
+                    }[stat.priority] || stat.priority;
+
+                    statsContainer.append(`
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>${priorityName}</span>
+                            <span>${stat.count} (${stat.percentage || 0}%)</span>
+                        </div>
+                    `);
+                });
+            }
+
+            // График эффективности по неделям
+            if (charts.weeklyChart) {
+                charts.weeklyChart.destroy();
+            }
+
+            const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+            const weeklyStats = data.weekly_stats || [];
+
+            if (weeklyStats.length > 0) {
+                const labels = weeklyStats.map(w => `Неделя ${w.week.split('-')[1]}`);
+                const dataPoints = weeklyStats.map(w => w.resolved_count || 0);
+
+                charts.weeklyChart = new Chart(weeklyCtx, {
+                    type: 'line',
+                    data: {
+                        labels: labels.reverse(),
+                        datasets: [{
+                            label: 'Исправлено багов',
+                            data: dataPoints.reverse(),
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        async function saveProfile() {
+            const profileData = {
+                full_name: $('#editFullName').val(),
+                email: $('#editEmail').val(),
+                position: $('#editPosition').val(),
+                department: $('#editDepartment').val(),
+                phone: $('#editPhone').val(),
+                bio: $('#editBio').val()
+            };
+
+            try {
+                const response = await fetch(`/api/user/${USER_ID}/update`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(profileData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showNotification('Профиль успешно обновлен', 'success');
+                    $('#editProfileModal').modal('hide');
+                    loadProfileData(); // Перезагружаем данные
+                } else {
+                    showNotification(data.error || 'Ошибка сохранения', 'danger');
+                }
+            } catch (error) {
+                console.error('Ошибка сохранения профиля:', error);
+                showNotification('Ошибка сохранения', 'danger');
+            }
+        }
+
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / (1000 * 60));
+            const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+            if (diffMins < 60) {
+                return `${diffMins} мин назад`;
+            } else if (diffHours < 24) {
+                return `${diffHours} ч назад`;
+            } else if (diffDays < 7) {
+                return `${diffDays} дн назад`;
+            } else {
+                return date.toLocaleDateString('ru-RU');
+            }
+        }
+
+        function showLoading() {
+            $('.stat-card').fadeTo(200, 0.5);
+        }
+
+        function hideLoading() {
+            $('.stat-card').fadeTo(200, 1);
+        }
+
+        function showNotification(message, type) {
+            const alert = $(`
+                <div class="alert alert-${type} alert-dismissible fade show position-fixed"
+                     style="top: 20px; right: 20px; z-index: 1050; min-width: 300px;">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `);
+
+            $('body').append(alert);
+
+            setTimeout(() => {
+                alert.alert('close');
+            }, 5000);
+        }
+
+        // Глобальные функции
+        window.viewBug = function(bugId) {
+            // В реальном приложении здесь будет переход на страницу бага
+            showNotification(`Переход к багу #${bugId} (демо)`, 'info');
+        };
+    });
+    </script>
+</body>
+</html>

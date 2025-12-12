@@ -1,0 +1,303 @@
+	<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BugTracker - система учета и отслеживания ошибок в программном обеспечении">
+    <title>BugTracker - Учет багов</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="static/style.css">
+	<!-- Добавить в head всех страниц -->
+<!-- Подключение jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Подключение jQuery UI (опционально, для дополнительных эффектов) -->
+<script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"></script>
+<!-- Подключение основного файла jQuery -->
+<script src="{{url_for('static', filename='scripts-jquery.js')}}"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="bg-primary text-white py-3 shadow">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">BugTracker</h1>
+                    <p class="mb-0 opacity-75">Система учета и отслеживания ошибок</p>
+                </div>
+                <div class="d-none d-md-block">
+                    <span class="badge bg-light text-dark">Версия 2.1.0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index">
+                            <i class="bi bi-house-door me-1"></i>Главная
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="bugs">
+                            <i class="bi bi-bug me-1"></i>Баги
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new-bug">
+                            <i class="bi bi-plus-circle me-1"></i>Новый баг
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reports">
+                            <i class="bi bi-bar-chart me-1"></i>Отчеты
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile">
+                            <i class="bi bi-person me-1"></i>Профиль
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about">
+                            <i class="bi bi-info-circle me-1"></i>О системе
+                        </a>
+                    </li>
+                </ul>
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i>Иванов А.
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="profile">Профиль</a></li>
+                            <li><a class="dropdown-item" href="#">Настройки</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">Выйти</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        <!-- Welcome Section -->
+        <section class="mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h2 class="card-title h4 text-primary">Добро пожаловать в BugTracker!</h2>
+                            <p class="card-text">BugTracker - это современная система для отслеживания ошибок в программном обеспечении, разработанная с использованием технологий HTML5 и Bootstrap 5.</p>
+                            
+                            <div class="row mt-4">
+                                <div class="col-md-8">
+                                    <article class="card bg-light">
+                                        <div class="card-body">
+                                            <h3 class="h5 card-title">Основные возможности системы:</h3>
+                                            <ul class="list-group list-group-flush">
+                                                <li class="list-group-item bg-light">
+                                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                                    Создание и отслеживание отчетов об ошибках
+                                                </li>
+                                                <li class="list-group-item bg-light">
+                                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                                    Назначение приоритетов и категорий багов
+                                                </li>
+                                                <li class="list-group-item bg-light">
+                                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                                    Поиск и фильтрация багов по различным критериям
+                                                </li>
+                                                <li class="list-group-item bg-light">
+                                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                                    Генерация отчетов и статистики
+                                                </li>
+                                                <li class="list-group-item bg-light">
+                                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                                    Управление пользователями и правами доступа
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </article>
+                                </div>
+                                
+                                <div class="col-md-4 mt-4 mt-md-0">
+                                    <aside class="card">
+                                        <div class="card-header bg-secondary text-white">
+                                            <h3 class="h5 mb-0">Статистика системы</h3>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <table class="table table-striped mb-0">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Статус</th>
+                                                        <th class="text-end">Количество</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Открытые баги</td>
+                                                        <td class="text-end"><span class="badge bg-danger">127</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Исправленные баги</td>
+                                                        <td class="text-end"><span class="badge bg-success">342</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Закрытые баги</td>
+                                                        <td class="text-end"><span class="badge bg-secondary">215</span></td>
+                                                    </tr>
+                                                    <tr class="table-primary">
+                                                        <td><strong>Всего багов</strong></td>
+                                                        <td class="text-end"><strong>684</strong></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </aside>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h3 class="h5 card-title">Быстрые действия</h3>
+                            <div class="d-grid gap-2 d-md-flex">
+                                <a href="new-bug" class="btn btn-primary me-md-2">
+                                    <i class="bi bi-plus-circle me-1"></i>Сообщить о баге
+                                </a>
+                                <a href="bugs" class="btn btn-outline-primary me-md-2">
+                                    <i class="bi bi-bug me-1"></i>Просмотреть все баги
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Activity -->
+        <section class="mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h3 class="h5 card-title">Недавняя активность</h3>
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between align-items-start">
+                                    <div class="ms-2 me-auto">
+                                        <div class="fw-bold">Иванов А.</div>
+                                        изменил статус бага <a href="#" class="text-decoration-none">#BUG-342</a> на "Исправлен"
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">2 мин назад</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-start">
+                                    <div class="ms-2 me-auto">
+                                        <div class="fw-bold">Петрова М.</div>
+                                        добавила комментарий к багу <a href="#" class="text-decoration-none">#BUG-521</a>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">15 мин назад</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-start">
+                                    <div class="ms-2 me-auto">
+                                        <div class="fw-bold">Сидоров В.</div>
+                                        создал новый баг <a href="#" class="text-decoration-none">#BUG-685</a>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">1 час назад</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-start">
+                                    <div class="ms-2 me-auto">
+                                        <div class="fw-bold">Козлова Е.</div>
+                                        закрыла баг <a href="#" class="text-decoration-none">#BUG-432</a>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">2 часа назад</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Multimedia -->
+        <section class="mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h3 class="h5 card-title">Демонстрация возможностей</h3>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title h6">Видеоинструкция</h5>
+                                            <div class="ratio ratio-16x9">
+                                                <video controls class="rounded">
+                                                    <source src="demo.mp4" type="video/mp4">
+                                                    Ваш браузер не поддерживает видео элемент.
+                                                </video>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title h6">Аудиоинструкция</h5>
+                                            <audio controls class="w-100">
+                                                <source src="instruction.mp3" type="audio/mpeg">
+                                                Ваш браузер не поддерживает аудио элемент.
+                                            </audio>
+                                            <p class="card-text mt-2"><small class="text-muted">Демонстрационное видео и аудиоинструкция по работе с системой</small></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2023 BugTracker - Система учета багов. Все права защищены.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <address class="mb-0">
+                        Контакты: <a href="mailto:support@bugtracker.com" class="text-white">support@bugtracker.com</a>
+                    </address>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

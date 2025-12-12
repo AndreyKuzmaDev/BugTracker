@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отчеты и статистика - BugTracker</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-datepicker@1.9.0/dist/css/bootstrap-datepicker.min.css">
+    <link rel="stylesheet" href="static/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+    <style>
+        .stat-card {
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        .progress-lg {
+            height: 25px;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+        .trend-up {
+            color: #28a745;
+        }
+        .trend-down {
+            color: #dc3545;
+        }
+        .stat-table td {
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <header class="bg-primary text-white py-3 shadow">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">BugTracker</h1>
+                    <p class="mb-0 opacity-75">Система учета и отслеживания ошибок</p>
+                </div>
+                <div class="d-none d-md-block">
+                    <span class="badge bg-light text-dark">Версия 2.1.0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-house-door me-1"></i>Главная</a></li>
+                    <li class="nav-item"><a class="nav-link" href="bugs"><i class="bi bi-bug me-1"></i>Баги</a></li>
+                    <li class="nav-item"><a class="nav-link" href="new-bug"><i class="bi bi-plus-circle me-1"></i>Новый баг</a></li>
+                    <li class="nav-item"><a class="nav-link" href="reports"><i class="bi bi-bar-chart me-1"></i>Отчеты</a></li>
+                    <li class="nav-item"><a class="nav-link" href="profile"><i class="bi bi-person me-1"></i>Профиль</a></li>
+                    <li class="nav-item"><a class="nav-link" href="about"><i class="bi bi-info-circle me-1"></i>О системе</a></li>
+                </ul>
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i>Иванов А.
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="profile">Профиль</a></li>
+                            <li><a class="dropdown-item" href="#">Настройки</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">Выйти</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        <!-- Заголовок страницы -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="h4 text-primary mb-1">Отчеты и статистика</h2>
+                <p class="text-muted mb-0">Анализ данных на основе содержимого базы данных</p>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-outline-primary" id="refreshStats">
+                    <i class="bi bi-arrow-clockwise"></i> Обновить
+                </button>
+                <button class="btn btn-primary" id="exportReport">
+                    <i class="bi bi-download"></i> Экспорт
+                </button>
+            </div>
+        </div>
+
+        <!-- Фильтры периода -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-funnel me-2"></i>Фильтры периода</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Период анализа</label>
+                        <select class="form-select" id="periodSelect">
+                            <option value="7">Последние 7 дней</option>
+                            <option value="30" selected>Последние 30 дней</option>
+                            <option value="90">Последние 90 дней</option>
+                            <option value="180">Последние 6 месяцев</option>
+                            <option value="365">Последний год</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Тип отчета</label>
+                        <select class="form-select" id="reportType">
+                            <option value="overview">Обзорная статистика</option>
+                            <option value="detailed">Детальный отчет</option>
+                            <option value="trends">Тенденции</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Группировка</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="groupBy" id="groupByProject" autocomplete="off" checked>
+                            <label class="btn btn-outline-primary" for="groupByProject">По проектам</label>
+
+                            <input type="radio" class="btn-check" name="groupBy" id="groupByDeveloper" autocomplete="off">
+                            <label class="btn btn-outline-primary" for="groupByDeveloper">По разработчикам</label>
+
+                            <input type="radio" class="btn-check" name="groupBy" id="groupByPriority" autocomplete="off">
+                            <label class="btn btn-outline-primary" for="groupByPriority">По приоритетам</label>
+
+                            <input type="radio" class="btn-check" name="groupBy" id="groupByStatus" autocomplete="off">
+                            <label class="btn btn-outline-primary" for="groupByStatus">По статусам</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Основная статистика -->
+        <div class="row mb-4" id="mainStats">
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card text-white bg-primary stat-card">
+                    <div class="card-body text-center">
+                        <h6 class="card-title">Всего багов</h6>
+                        <div class="stat-number" id="totalBugs">0</div>
+                        <p class="card-text mb-0" id="totalBugsTrend"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card text-white bg-danger stat-card">
+                    <div class="card-body text-center">
+                        <h6 class="card-title">Открытые баги</h6>
+                        <div class="stat-number" id="openBugs">0</div>
+                        <div class="mt-2">
+                            <div class="progress bg-white bg-opacity-25">
+                                <div id="openProgress" class="progress-bar bg-light" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card text-white bg-success stat-card">
+                    <div class="card-body text-center">
+                        <h6 class="card-title">Исправленные баги</h6>
+                        <div class="stat-number" id="resolvedBugs">0</div>
+                        <div class="mt-2">
+                            <div class="progress bg-white bg-opacity-25">
+                                <div id="resolvedProgress" class="progress-bar bg-light" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card text-white bg-info stat-card">
+                    <div class="card-body text-center">
+                        <h6 class="card-title">Среднее время исправления</h6>
+                        <div class="stat-number" id="avgResolutionTime">0</div>
+                        <p class="card-text mb-0">дней</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Диаграммы -->
+        <div class="row mb-4">
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">Распределение багов по статусам</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">Распределение багов по приоритетам</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="priorityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Табличная статистика -->
+        <div class="row mb-4">
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Статистика по проектам</h5>
+                        <span class="badge bg-primary" id="projectCount">0 проектов</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 stat-table">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Проект</th>
+                                        <th class="text-center">Всего</th>
+                                        <th class="text-center">Открыто</th>
+                                        <th class="text-center">%</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="projectStatsBody">
+                                    <tr><td colspan="4" class="text-center">Загрузка...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Статистика по разработчикам</h5>
+                        <span class="badge bg-primary" id="developerCount">0 разработчиков</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 stat-table">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Разработчик</th>
+                                        <th class="text-center">Назначено</th>
+                                        <th class="text-center">Исправлено</th>
+                                        <th class="text-center">Ср. время</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="developerStatsBody">
+                                    <tr><td colspan="4" class="text-center">Загрузка...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Тенденции -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Динамика создания и исправления багов</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="height: 400px;">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Дополнительная статистика -->
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">Топ компонентов с багами</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="componentStats" class="mb-3">
+                            <!-- Данные будут загружены через JavaScript -->
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="componentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">Популярные теги</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="tagCloud" class="mb-3">
+                            <!-- Облако тегов будет сгенерировано через JavaScript -->
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="tagChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экспорт отчетов -->
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Экспорт отчетов</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <button class="btn btn-outline-primary w-100" id="exportPDF">
+                            <i class="bi bi-file-pdf me-2"></i>Экспорт в PDF
+                        </button>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <button class="btn btn-outline-success w-100" id="exportExcel">
+                            <i class="bi bi-file-excel me-2"></i>Экспорт в Excel
+                        </button>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <button class="btn btn-outline-secondary w-100" id="exportJSON">
+                            <i class="bi bi-file-code me-2"></i>Экспорт в JSON
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2023 BugTracker</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <address class="mb-0">
+                        Контакты: <a href="mailto:support@bugtracker.com" class="text-white">support@bugtracker.com</a>
+                    </address>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    $(document).ready(function() {
+        let statistics = null;
+        let charts = {};
+
+        // Инициализация
+        loadStatistics();
+
+        // Обработчики событий
+        $('#refreshStats').click(loadStatistics);
+        $('#periodSelect').change(loadStatistics);
+        $('#exportReport').click(exportReport);
+        $('#exportPDF').click(() => exportReport('pdf'));
+        $('#exportExcel').click(() => exportReport('excel'));
+        $('#exportJSON').click(() => exportReport('json'));
+
+        async function loadStatistics() {
+            try {
+                showLoading();
+
+                const period = $('#periodSelect').val();
+
+                // Загружаем статистику
+                const [statsResponse, trendResponse, resolutionResponse] = await Promise.all([
+                    fetch('/api/statistics'),
+                    fetch(`/api/statistics/trend?days=${period}`),
+                    fetch('/api/statistics/resolution-time')
+                ]);
+
+                const statsData = await statsResponse.json();
+                const trendData = await trendResponse.json();
+                const resolutionData = await resolutionResponse.json();
+
+                if (statsData.success && trendData.success && resolutionData.success) {
+                    statistics = statsData.statistics;
+
+                    // Обновляем основную статистику
+                    updateMainStats(statistics, resolutionData.resolution_time);
+
+                    // Обновляем табличную статистику
+                    updateTableStats(statistics);
+
+                    // Строим диаграммы
+                    buildCharts(statistics, trendData.trend);
+
+                    // Обновляем дополнительные данные
+                    updateAdditionalStats(statistics);
+                } else {
+                    showNotification('Ошибка загрузки статистики', 'danger');
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки статистики:', error);
+                showNotification('Ошибка загрузки данных', 'danger');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function updateMainStats(stats, resolutionTime) {
+            // Основные цифры
+            $('#totalBugs').text(stats.total);
+            $('#openBugs').text(stats.open);
+            $('#resolvedBugs').text(stats.resolved);
+            $('#avgResolutionTime').text(resolutionTime.avg_days ? resolutionTime.avg_days.toFixed(1) : '0');
+
+            // Прогресс-бары
+            $('#openProgress').css('width', stats.open_percentage + '%');
+            $('#resolvedProgress').css('width', stats.resolved_percentage + '%');
+
+            // Тренды
+            const totalTrend = stats.total > 0 ? 'Всего в системе' : 'Нет данных';
+            $('#totalBugsTrend').html(totalTrend);
+        }
+
+        function updateTableStats(stats) {
+            // Статистика по проектам
+            const projectBody = $('#projectStatsBody');
+            projectBody.empty();
+
+            if (stats.project_stats && stats.project_stats.length > 0) {
+                stats.project_stats.forEach(project => {
+                    const row = `
+                        <tr>
+                            <td><strong>${project.project_name || 'Без проекта'}</strong></td>
+                            <td class="text-center"><span class="badge bg-primary">${project.bug_count}</span></td>
+                            <td class="text-center"><span class="badge bg-danger">${project.open_count || 0}</span></td>
+                            <td class="text-center">${project.percentage || 0}%</td>
+                        </tr>
+                    `;
+                    projectBody.append(row);
+                });
+                $('#projectCount').text(`${stats.project_stats.length} проектов`);
+            } else {
+                projectBody.append('<tr><td colspan="4" class="text-center text-muted">Нет данных по проектам</td></tr>');
+            }
+
+            // Статистика по разработчикам
+            const developerBody = $('#developerStatsBody');
+            developerBody.empty();
+
+            if (stats.developer_stats && stats.developer_stats.length > 0) {
+                stats.developer_stats.forEach(dev => {
+                    const row = `
+                        <tr>
+                            <td>
+                                <div>${dev.developer_name}</div>
+                                <small class="text-muted">${dev.position}</small>
+                            </td>
+                            <td class="text-center"><span class="badge bg-info">${dev.assigned_bugs || 0}</span></td>
+                            <td class="text-center"><span class="badge bg-success">${dev.resolved_bugs || 0}</span></td>
+                            <td class="text-center">${dev.avg_days_to_resolve ? dev.avg_days_to_resolve.toFixed(1) : '-'} дн.</td>
+                        </tr>
+                    `;
+                    developerBody.append(row);
+                });
+                $('#developerCount').text(`${stats.developer_stats.length} разработчиков`);
+            } else {
+                developerBody.append('<tr><td colspan="4" class="text-center text-muted">Нет данных по разработчикам</td></tr>');
+            }
+        }
+
+        function buildCharts(stats, trendData) {
+            // Диаграмма статусов
+            if (charts.statusChart) {
+                charts.statusChart.destroy();
+            }
+
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            charts.statusChart = new Chart(statusCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Открыт', 'В работе', 'Исправлен', 'Закрыт'],
+                    datasets: [{
+                        data: [stats.open, stats.in_progress, stats.resolved, stats.closed],
+                        backgroundColor: [
+                            '#dc3545',  // Красный для открытых
+                            '#ffc107',  // Желтый для в работе
+                            '#28a745',  // Зеленый для исправленных
+                            '#6c757d'   // Серый для закрытых
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                    return `${context.label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Диаграмма приоритетов
+            if (charts.priorityChart) {
+                charts.priorityChart.destroy();
+            }
+
+            const priorityCtx = document.getElementById('priorityChart').getContext('2d');
+            const priorityData = stats.priority_stats || [];
+
+            charts.priorityChart = new Chart(priorityCtx, {
+                type: 'bar',
+                data: {
+                    labels: priorityData.map(p => {
+                        const names = {
+                            'critical': 'Критический',
+                            'high': 'Высокий',
+                            'medium': 'Средний',
+                            'low': 'Низкий'
+                        };
+                        return names[p.priority] || p.priority;
+                    }),
+                    datasets: [{
+                        label: 'Количество багов',
+                        data: priorityData.map(p => p.count),
+                        backgroundColor: priorityData.map(p => {
+                            const colors = {
+                                'critical': '#dc3545',
+                                'high': '#ffc107',
+                                'medium': '#17a2b8',
+                                'low': '#28a745'
+                            };
+                            return colors[p.priority] || '#6c757d';
+                        }),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Количество багов'
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const data = priorityData[context.dataIndex];
+                                    return `${context.dataset.label}: ${data.count} (${data.percentage || 0}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Диаграмма тенденций
+            if (charts.trendChart) {
+                charts.trendChart.destroy();
+            }
+
+            const trendCtx = document.getElementById('trendChart').getContext('2d');
+
+            // Подготавливаем данные для тренда
+            const labels = trendData.map(item => {
+                const date = new Date(item.date);
+                return date.toLocaleDateString('ru-RU', { month: 'short', day: 'numeric' });
+            });
+
+            const createdData = trendData.map(item => item.created_count || item.count || 0);
+            const resolvedData = trendData.map(item => item.resolved_count || 0);
+
+            charts.trendChart = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Создано багов',
+                            data: createdData,
+                            borderColor: '#dc3545',
+                            backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Исправлено багов',
+                            data: resolvedData,
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Количество багов'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Дата'
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    }
+                }
+            });
+
+            // Диаграмма компонентов
+            if (stats.component_stats && stats.component_stats.length > 0) {
+                const componentCtx = document.getElementById('componentChart').getContext('2d');
+
+                if (charts.componentChart) {
+                    charts.componentChart.destroy();
+                }
+
+                charts.componentChart = new Chart(componentCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: stats.component_stats.map(c => c.component_name),
+                        datasets: [{
+                            data: stats.component_stats.map(c => c.bug_count),
+                            backgroundColor: [
+                                '#4dc9f6', '#f67019', '#f53794', '#537bc4',
+                                '#acc236', '#166a8f', '#00a950', '#58595b'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+
+                // Обновляем список компонентов
+                const componentList = $('#componentStats');
+                componentList.empty();
+                stats.component_stats.forEach(comp => {
+                    const progress = (comp.bug_count / Math.max(...stats.component_stats.map(c => c.bug_count))) * 100;
+                    componentList.append(`
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>${comp.component_name}</span>
+                                <span class="badge bg-primary">${comp.bug_count}</span>
+                            </div>
+                            <div class="progress" style="height: 5px;">
+                                <div class="progress-bar" style="width: ${progress}%"></div>
+                            </div>
+                            <small class="text-muted">${comp.project_name || 'Без проекта'}</small>
+                        </div>
+                    `);
+                });
+            }
+
+            // Облако тегов
+            if (stats.tag_stats && stats.tag_stats.length > 0) {
+                const tagCloud = $('#tagCloud');
+                tagCloud.empty();
+
+                // Находим максимальное количество для масштабирования
+                const maxCount = Math.max(...stats.tag_stats.map(t => t.bug_count));
+
+                stats.tag_stats.forEach(tag => {
+                    const fontSize = 14 + (tag.bug_count / maxCount) * 20; // От 14px до 34px
+                    const opacity = 0.6 + (tag.bug_count / maxCount) * 0.4; // От 0.6 до 1.0
+
+                    tagCloud.append(`
+                        <span class="badge bg-info me-2 mb-2"
+                              style="font-size: ${fontSize}px; opacity: ${opacity}; cursor: pointer;"
+                              onclick="filterByTag('${tag.tag_name}')">
+                            ${tag.tag_name} (${tag.bug_count})
+                        </span>
+                    `);
+                });
+
+                // Диаграмма тегов
+                const tagCtx = document.getElementById('tagChart').getContext('2d');
+
+                if (charts.tagChart) {
+                    charts.tagChart.destroy();
+                }
+
+                charts.tagChart = new Chart(tagCtx, {
+                    type: 'polarArea',
+                    data: {
+                        labels: stats.tag_stats.map(t => t.tag_name),
+                        datasets: [{
+                            data: stats.tag_stats.map(t => t.bug_count),
+                            backgroundColor: [
+                                '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                                '#9966FF', '#FF9F40', '#8AC926', '#1982C4'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+        }
+
+        function updateAdditionalStats(stats) {
+            // Здесь можно добавить дополнительную статистику
+        }
+
+        function exportReport(format) {
+            if (!statistics) {
+                showNotification('Сначала загрузите статистику', 'warning');
+                return;
+            }
+
+            let content = '';
+            let filename = `bugtracker_report_${new Date().toISOString().slice(0, 10)}`;
+
+            switch(format) {
+                case 'pdf':
+                    // В реальном приложении здесь будет генерация PDF
+                    showNotification('Экспорт в PDF (демо)', 'info');
+                    break;
+
+                case 'excel':
+                    // В реальном приложении здесь будет генерация Excel
+                    showNotification('Экспорт в Excel (демо)', 'info');
+                    break;
+
+                case 'json':
+                    content = JSON.stringify(statistics, null, 2);
+                    downloadFile(content, `${filename}.json`, 'application/json');
+                    break;
+
+                default:
+                    // Сводный отчет в текстовом формате
+                    content = generateTextReport(statistics);
+                    downloadFile(content, `${filename}.txt`, 'text/plain');
+            }
+        }
+
+        function generateTextReport(stats) {
+            let report = '='.repeat(60) + '\n';
+            report += 'ОТЧЕТ ПО СИСТЕМЕ BUGTRACKER\n';
+            report += `Сгенерирован: ${new Date().toLocaleString('ru-RU')}\n`;
+            report += '='.repeat(60) + '\n\n';
+
+            report += 'ОБЩАЯ СТАТИСТИКА:\n';
+            report += '-'.repeat(40) + '\n';
+            report += `Всего багов: ${stats.total}\n`;
+            report += `Открытые баги: ${stats.open} (${stats.open_percentage}%)\n`;
+            report += `Баги в работе: ${stats.in_progress}\n`;
+            report += `Исправленные баги: ${stats.resolved} (${stats.resolved_percentage}%)\n`;
+            report += `Закрытые баги: ${stats.closed} (${stats.closed_percentage}%)\n\n`;
+
+            report += 'СТАТИСТИКА ПО ПРИОРИТЕТАМ:\n';
+            report += '-'.repeat(40) + '\n';
+            stats.priority_stats.forEach(p => {
+                report += `${p.priority}: ${p.count} (${p.percentage}%)\n`;
+            });
+            report += '\n';
+
+            report += 'СТАТИСТИКА ПО ПРОЕКТАМ:\n';
+            report += '-'.repeat(40) + '\n';
+            stats.project_stats.forEach(p => {
+                report += `${p.project_name || 'Без проекта'}: ${p.bug_count} багов\n`;
+                report += `  Открыто: ${p.open_count || 0}, В работе: ${p.in_progress_count || 0}\n`;
+                report += `  Исправлено: ${p.resolved_count || 0}, Закрыто: ${p.closed_count || 0}\n`;
+            });
+
+            return report;
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+
+            link.href = url;
+            link.download = filename;
+            link.style.display = 'none';
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            URL.revokeObjectURL(url);
+        }
+
+        function showLoading() {
+            $('#mainStats').fadeTo(200, 0.5);
+            $('#refreshStats').prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
+        }
+
+        function hideLoading() {
+            $('#mainStats').fadeTo(200, 1);
+            $('#refreshStats').prop('disabled', false).html('<i class="bi bi-arrow-clockwise"></i> Обновить');
+        }
+
+        function showNotification(message, type) {
+            const alert = $(`
+                <div class="alert alert-${type} alert-dismissible fade show position-fixed"
+                     style="top: 20px; right: 20px; z-index: 1050; min-width: 300px;">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `);
+
+            $('body').append(alert);
+
+            setTimeout(() => {
+                alert.alert('close');
+            }, 5000);
+        }
+
+        // Глобальная функция для фильтрации по тегу
+        window.filterByTag = function(tagName) {
+            showNotification(`Фильтр по тегу: ${tagName}`, 'info');
+            // В реальном приложении здесь будет переход на страницу с фильтром
+        };
+    });
+    </script>
+</body>
+</html>

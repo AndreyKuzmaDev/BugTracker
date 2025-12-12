@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Информация о системе BugTracker">
+    <title>О системе - BugTracker</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="static/style.css">
+	<!-- Добавить в head всех страниц -->
+<!-- Подключение jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Подключение jQuery UI (опционально, для дополнительных эффектов) -->
+<script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"></script>
+<!-- Подключение основного файла jQuery -->
+<script src="{{url_for('static', filename='scripts-jquery.js')}}"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="bg-primary text-white py-3 shadow">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">BugTracker</h1>
+                    <p class="mb-0 opacity-75">Система учета и отслеживания ошибок</p>
+                </div>
+                <div class="d-none d-md-block">
+                    <span class="badge bg-light text-dark">Версия 2.1.0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index">
+                            <i class="bi bi-house-door me-1"></i>Главная
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="bugs">
+                            <i class="bi bi-bug me-1"></i>Баги
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new-bug">
+                            <i class="bi bi-plus-circle me-1"></i>Новый баг
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reports">
+                            <i class="bi bi-bar-chart me-1"></i>Отчеты
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile">
+                            <i class="bi bi-person me-1"></i>Профиль
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="about">
+                            <i class="bi bi-info-circle me-1"></i>О системе
+                        </a>
+                    </li>
+                </ul>
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i>Иванов А.
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="profile">Профиль</a></li>
+                            <li><a class="dropdown-item" href="#">Настройки</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">Выйти</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        <!-- Page Header -->
+        <section class="mb-4">
+            <div class="row">
+                <div class="col-12">
+                    <div>
+                        <h2 class="h4 text-primary mb-1">О системе BugTracker</h2>
+                        <p class="text-muted mb-0">Информация о системе, разработчиках и использованных технологиях</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About System -->
+        <section class="mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h3 class="h5 card-title">О системе</h3>
+                            <p class="card-text">BugTracker - это современная система для учета и отслеживания ошибок в программном обеспечении, разработанная с использованием технологий HTML5 и Bootstrap 5.</p>
+                            
+                            <p class="card-text">Система предоставляет следующие возможности:</p>
+                            <ul class="list-group list-group-flush mb-3">
+                                <li class="list-group-item">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    Создание и управление отчетами об ошибках
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    Назначение приоритетов и категорий багов
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    Поиск и фильтрация багов по различным критериям
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    Генерация отчетов и статистики
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    Управление пользователями и правами доступа
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    Комментирование и обсуждение багов
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    Отслеживание истории изменений
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- System Features -->
+        <section class="mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h3 class="h5 mb-0">Основные функции</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-4">
+                                <div class="col-md-4">
+                                    <div class="card h-100 text-center border-0">
+                                        <div class="card-body">
+                                            <i class="bi bi-bug-fill text-primary display-6 mb-3"></i>
+                                            <h5 class="card-title">Учет ошибок</h5>
+                                            <p class="card-text">Полный цикл учета ошибок от создания до закрытия с возможностью отслеживания статусов</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card h-100 text-center border-0">
+                                        <div class="card-body">
+                                            <i class="bi bi-search text-success display-6 mb-3"></i>
+                                            <h5 class="card-title">Гибкий поиск</h5>
+                                            <p class="card-text">Мощная система поиска и фильтрации с поддержкой сложных запросов</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card h-100 text-center border-0">
+                                        <div class="card-body">
+                                            <i class="bi bi-bar-chart-line text-warning display-6 mb-3"></i>
+                                            <h5 class="card-title">Отчетность</h5>
+                                            <p class="card-text">Генерация различных отчетов и визуализация статистики</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card h-100 text-center border-0">
+                                        <div class="card-body">
+                                            <i class="bi bi-shield-lock text-info display-6 mb-3"></i>
+                                            <h5 class="card-title">Управление доступом</h5>
+                                            <p class="card-text">Гибкая система ролей и прав доступа для разных категорий пользователей</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card h-100 text-center border-0">
+                                        <div class="card-body">
+                                            <i class="bi bi-bell text-danger display-6 mb-3"></i>
+                                            <h5 class="card-title">Уведомления</h5>
+                                            <p class="card-text">Система уведомлений о изменениях в отслеживаемых багах</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card h-100 text-center border-0">
+                                        <div class="card-body">
+                                            <i class="bi bi-code-slash text-secondary display-6 mb-3"></i>
+                                            <h5 class="card-title">API</h5>
+                                            <p class="card-text">REST API для интеграции с другими системами и автоматизации</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- System Requirements -->
+        <section class="mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h3 class="h5 mb-0">Системные требования</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-header">
+                                            <h4 class="h6 mb-0">Клиентская часть</h4>
+                                        </div>
+                                        <div class="card-body">
+                                            <ul class="list-group list-group-flush">
+                                                <li class="list-group-item">Любой современный браузер с поддержкой HTML5 и CSS3</li>
+                                                <li class="list-group-item">JavaScript включен (для полной функциональности)</li>
+                                                <li class="list-group-item">Рекомендуемое разрешение экрана: 1280x720 и выше</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-header">
+                                            <h4 class="h6 mb-0">Серверная часть</h4>
+                                        </div>
+                                        <div class="card-body">
+                                            <ul class="list-group list-group-flush">
+                                                <li class="list-group-item">Веб-сервер с поддержкой PHP 7.4+ или Node.js 14+</li>
+                                                <li class="list-group-item">База данных: MySQL 5.7+ или PostgreSQL 10+</li>
+                                                <li class="list-group-item">Минимальный объем оперативной памяти: 2 ГБ</li>
+                                                <li class="list-group-item">Рекомендуемый объем дискового пространства: 10 ГБ</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technology Stack -->
+        <section class="mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h3 class="h5 mb-0">Использованные технологии</h3>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-striped mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Технология</th>
+                                            <th>Версия</th>
+                                            <th>Назначение</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>HTML5</td>
+                                            <td>5.2</td>
+                                            <td>Семантическая разметка и структура страниц</td>
+                                        </tr>
+                                        <tr>
+                                            <td>CSS3</td>
+                                            <td>3.0</td>
+                                            <td>Стилизация и оформление интерфейса</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Bootstrap</td>
+                                            <td>5.3.0</td>
+                                            <td>Фреймворк для создания адаптивного дизайна</td>
+                                        </tr>
+                                        <tr>
+                                            <td>JavaScript</td>
+                                            <td>ES6+</td>
+                                            <td>Интерактивность и динамическое поведение</td>
+                                        </tr>
+                                        <tr>
+                                            <td>PHP</td>
+                                            <td>7.4+</td>
+                                            <td>Серверная логика и обработка данных</td>
+                                        </tr>
+                                        <tr>
+                                            <td>MySQL</td>
+                                            <td>5.7+</td>
+                                            <td>Хранение и управление данными</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Development Team -->
+        <section class="mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h3 class="h5 mb-0">Команда разработки</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-4">
+                                <div class="col-md-4">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <img src="https://via.placeholder.com/100" class="rounded-circle mb-3" alt="Иванов Алексей">
+                                            <h5 class="card-title">Иванов Алексей</h5>
+                                            <p class="card-text text-muted">Главный разработчик</p>
+                                            <p class="card-text">Ответственный за архитектуру системы и backend-разработку</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <img src="https://via.placeholder.com/100" class="rounded-circle mb-3" alt="Петрова Мария">
+                                            <h5 class="card-title">Петрова Мария</h5>
+                                            <p class="card-text text-muted">Frontend-разработчик</p>
+                                            <p class="card-text">Ответственная за пользовательский интерфейс и клиентскую часть</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card text-center h-100">
+                                        <div class="card-body">
+                                            <img src="https://via.placeholder.com/100" class="rounded-circle mb-3" alt="Сидоров Владимир">
+                                            <h5 class="card-title">Сидоров Владимир</h5>
+                                            <p class="card-text text-muted">Тестировщик</p>
+                                            <p class="card-text">Ответственный за тестирование системы и обеспечение качества</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Version History -->
+        <section class="mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h3 class="h5 mb-0">История версий</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item px-0">
+                                    <h5 class="mb-1">Версия 2.1.0 <span class="badge bg-primary">15.11.2023</span></h5>
+                                    <ul class="mb-0">
+                                        <li>Добавлена система настраиваемых отчетов</li>
+                                        <li>Улучшена производительность поиска</li>
+                                        <li>Исправлены ошибки в модуле уведомлений</li>
+                                    </ul>
+                                </div>
+                                <div class="list-group-item px-0">
+                                    <h5 class="mb-1">Версия 2.0.0 <span class="badge bg-primary">01.10.2023</span></h5>
+                                    <ul class="mb-0">
+                                        <li>Полный редизайн пользовательского интерфейса</li>
+                                        <li>Добавлен REST API</li>
+                                        <li>Внедрена система ролевого доступа</li>
+                                    </ul>
+                                </div>
+                                <div class="list-group-item px-0">
+                                    <h5 class="mb-1">Версия 1.5.0 <span class="badge bg-primary">15.07.2023</span></h5>
+                                    <ul class="mb-0">
+                                        <li>Добавлены расширенные возможности поиска</li>
+                                        <li>Улучшена система комментариев</li>
+                                        <li>Добавлены шаблоны уведомлений</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Support Contacts -->
+        <section class="mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h3 class="h5 mb-0">Поддержка и контакты</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">Если у вас возникли вопросы или проблемы при работе с системой, пожалуйста, обратитесь в службу поддержки:</p>
+                            
+                            <ul class="list-group list-group-flush mb-3">
+                                <li class="list-group-item">
+                                    <i class="bi bi-envelope me-2 text-primary"></i>
+                                    Email: <a href="mailto:support@bugtracker.com">support@bugtracker.com</a>
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="bi bi-telephone me-2 text-primary"></i>
+                                    Телефон: +7 (123) 456-78-90
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="bi bi-clock me-2 text-primary"></i>
+                                    Часы работы: Пн-Пт, 9:00-18:00
+                                </li>
+                            </ul>
+                            
+                            <p class="card-text">Также вы можете ознакомиться с <a href="#" class="text-decoration-none">документацией</a> по системе или задать вопрос на <a href="#" class="text-decoration-none">форуме поддержки</a>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2023 BugTracker - Система учета багов. Все права защищены.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <address class="mb-0">
+                        Контакты: <a href="mailto:support@bugtracker.com" class="text-white">support@bugtracker.com</a>
+                    </address>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>	

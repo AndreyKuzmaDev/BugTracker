@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Поиск багов в системе BugTracker">
+    <title>Поиск багов - BugTracker</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="static/style.css"><!-- Добавить в head всех страниц -->
+<!-- Подключение jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Подключение jQuery UI (опционально, для дополнительных эффектов) -->
+<script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"></script>
+<!-- Подключение основного файла jQuery -->
+<script src="{{url_for('static', filename='scripts-jquery.js')}}"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="bg-primary text-white py-3 shadow">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">BugTracker</h1>
+                    <p class="mb-0 opacity-75">Система учета и отслеживания ошибок</p>
+                </div>
+                <div class="d-none d-md-block">
+                    <span class="badge bg-light text-dark">Версия 2.1.0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index">
+                            <i class="bi bi-house-door me-1"></i>Главная
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="bugs">
+                            <i class="bi bi-bug me-1"></i>Баги
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="new-bug">
+                            <i class="bi bi-plus-circle me-1"></i>Новый баг
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="reports">
+                            <i class="bi bi-bar-chart me-1"></i>Отчеты
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="profile">
+                            <i class="bi bi-person me-1"></i>Профиль
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about">
+                            <i class="bi bi-info-circle me-1"></i>О системе
+                        </a>
+                    </li>
+                </ul>
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i>Иванов А.
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="profile">Профиль</a></li>
+                            <li><a class="dropdown-item" href="#">Настройки</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">Выйти</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        <!-- Page Header -->
+        <section class="mb-4">
+            <div class="row">
+                <div class="col-12">
+                    <div>
+                        <h2 class="h4 text-primary mb-1">Поиск багов</h2>
+                        <p class="text-muted mb-0">Расширенный поиск по всем зарегистрированным ошибкам</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="row">
+            <!-- Search Form -->
+            <div class="col-lg-4">
+                <section class="mb-5">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h3 class="h5 mb-0">Параметры поиска</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="search-form">
+                                <div class="mb-3">
+                                    <label for="search-query" class="form-label">Ключевые слова</label>
+                                    <input type="text" class="form-control" id="search-query" name="search-query" placeholder="Введите слова для поиска">
+                                    <div class="form-text">Можно использовать операторы AND, OR, NOT и кавычки для точного совпадения</div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="search-status" class="form-label">Статус</label>
+                                        <select id="search-status" name="search-status" class="form-select">
+                                            <option value="">Любой статус</option>
+                                            <option value="open">Открыт</option>
+                                            <option value="in-progress">В работе</option>
+                                            <option value="resolved">Исправлен</option>
+                                            <option value="closed">Закрыт</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <label for="search-priority" class="form-label">Приоритет</label>
+                                        <select id="search-priority" name="search-priority" class="form-select">
+                                            <option value="">Любой приоритет</option>
+                                            <option value="critical">Критический</option>
+                                            <option value="high">Высокий</option>
+                                            <option value="medium">Средний</option>
+                                            <option value="low">Низкий</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="search-project" class="form-label">Проект</label>
+                                        <select id="search-project" name="search-project" class="form-select">
+                                            <option value="">Все проекты</option>
+                                            <option value="project1">Веб-сайт компании</option>
+                                            <option value="project2">Мобильное приложение</option>
+                                            <option value="project3">Внутренняя CRM система</option>
+                                            <option value="project4">API сервис</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <label for="search-assignee" class="form-label">Назначен на</label>
+                                        <select id="search-assignee" name="search-assignee" class="form-select">
+                                            <option value="">Любой исполнитель</option>
+                                            <option value="user1">Иванов А.</option>
+                                            <option value="user2">Петрова М.</option>
+                                            <option value="user3">Сидоров В.</option>
+                                            <option value="user4">Козлова Е.</option>
+                                            <option value="unassigned">Не назначено</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="search-date-from" class="form-label">Дата создания с</label>
+                                        <input type="date" class="form-control" id="search-date-from" name="search-date-from">
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <label for="search-date-to" class="form-label">по</label>
+                                        <input type="date" class="form-control" id="search-date-to" name="search-date-to">
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="search-sort" class="form-label">Сортировка</label>
+                                    <select id="search-sort" name="search-sort" class="form-select">
+                                        <option value="newest">Сначала новые</option>
+                                        <option value="oldest">Сначала старые</option>
+                                        <option value="priority">По приоритету</option>
+                                        <option value="status">По статусу</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary">Найти</button>
+                                    <button type="reset" class="btn btn-outline-secondary">Сбросить</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Search Tips -->
+                <aside class="card shadow-sm">
+                    <div class="card-header bg-light">
+                        <h3 class="h5 mb-0">Советы по поиску</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item px-0">Используйте конкретные ключевые слова для более точных результатов</li>
+                            <li class="list-group-item px-0">Можно искать по ID бага, используя префикс # (например, #BUG-685)</li>
+                            <li class="list-group-item px-0">Для поиска по комментариям используйте оператор "comment:текст"</li>
+                            <li class="list-group-item px-0">Сохраняйте часто используемые поисковые запросы для быстрого доступа</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+            
+            <!-- Search Results -->
+            <div class="col-lg-8">
+                <section class="mb-5">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h3 class="h5 mb-0">Результаты поиска</h3>
+                            <span class="badge bg-primary">Найдено: 12</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item px-0">
+                                    <h4 class="h6"><a href="#" class="text-decoration-none">#BUG-685 - Приложение падает при открытии файла большого размера</a></h4>
+                                    <p class="mb-1">
+                                        <span class="badge bg-danger me-2">Открыт</span>
+                                        <span class="badge bg-danger me-2">Критический</span>
+                                        <span class="text-muted">Назначен: Иванов А.</span>
+                                    </p>
+                                    <p class="mb-2">При попытке открыть файл размером более 500 МБ приложение завершает работу с ошибкой...</p>
+                                    <p class="text-muted small mb-0">Создан: 15.11.2023 | Проект: Мобильное приложение</p>
+                                </div>
+                                
+                                <div class="list-group-item px-0">
+                                    <h4 class="h6"><a href="#" class="text-decoration-none">#BUG-684 - Некорректное отображение кириллицы в отчетах</a></h4>
+                                    <p class="mb-1">
+                                        <span class="badge bg-warning text-dark me-2">В работе</span>
+                                        <span class="badge bg-warning text-dark me-2">Высокий</span>
+                                        <span class="text-muted">Назначен: Петрова М.</span>
+                                    </p>
+                                    <p class="mb-2">В сгенерированных PDF отчетах кириллические символы отображаются как вопросительные знаки...</p>
+                                    <p class="text-muted small mb-0">Создан: 14.11.2023 | Проект: Внутренняя CRM система</p>
+                                </div>
+                                
+                                <div class="list-group-item px-0">
+                                    <h4 class="h6"><a href="#" class="text-decoration-none">#BUG-672 - Проблемы с кодировкой в экспорте данных</a></h4>
+                                    <p class="mb-1">
+                                        <span class="badge bg-success me-2">Исправлен</span>
+                                        <span class="badge bg-info me-2">Средний</span>
+                                        <span class="text-muted">Назначен: Сидоров В.</span>
+                                    </p>
+                                    <p class="mb-2">При экспорте данных в CSV файл возникает проблема с кодировкой кириллических символов...</p>
+                                    <p class="text-muted small mb-0">Создан: 05.11.2023 | Проект: Веб-сайт компании</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white">
+                            <nav aria-label="Page navigation">
+                                <ul class="pagination justify-content-center mb-0">
+                                    <li class="page-item disabled">
+                                        <a class="page-link" href="#" tabindex="-1">Предыдущая</a>
+                                    </li>
+                                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="#">Следующая</a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Saved Searches -->
+                <section class="mb-5">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h3 class="h5 mb-0">Сохраненные поисковые запросы</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group">
+                                <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    Критические баги в мобильном приложении
+                                    <span class="badge bg-primary rounded-pill">8</span>
+                                </a>
+                                <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    Открытые баги, назначенные на меня
+                                    <span class="badge bg-primary rounded-pill">5</span>
+                                </a>
+                                <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    Баги, созданные за последнюю неделю
+                                    <span class="badge bg-primary rounded-pill">12</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2023 BugTracker - Система учета багов. Все права защищены.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <address class="mb-0">
+                        Контакты: <a href="mailto:support@bugtracker.com" class="text-white">support@bugtracker.com</a>
+                    </address>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

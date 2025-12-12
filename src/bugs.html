@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Список и поиск багов - BugTracker</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="static/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"></script>
+
+    <style>
+        .bug-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .bug-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .edit-bug-btn {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .bug-card:hover .edit-bug-btn {
+            opacity: 1;
+        }
+        .search-highlight {
+            background-color: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        .status-badge {
+            min-width: 100px;
+            text-align: center;
+        }
+        .bug-details {
+            display: none;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header class="bg-primary text-white py-3 shadow">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">BugTracker</h1>
+                    <p class="mb-0 opacity-75">Система учета и отслеживания ошибок</p>
+                </div>
+                <div class="d-none d-md-block">
+                    <span class="badge bg-light text-dark">Версия 2.1.0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="index"><i class="bi bi-house-door me-1"></i>Главная</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="bugs"><i class="bi bi-bug me-1"></i>Баги</a></li>
+                    <li class="nav-item"><a class="nav-link" href="new-bug"><i class="bi bi-plus-circle me-1"></i>Новый баг</a></li>
+                    <li class="nav-item"><a class="nav-link" href="reports"><i class="bi bi-bar-chart me-1"></i>Отчеты</a></li>
+                    <li class="nav-item"><a class="nav-link" href="profile"><i class="bi bi-person me-1"></i>Профиль</a></li>
+                    <li class="nav-item"><a class="nav-link" href="about"><i class="bi bi-info-circle me-1"></i>О системе</a></li>
+                </ul>
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i>Иванов А.
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="profile">Профиль</a></li>
+                            <li><a class="dropdown-item" href="#">Настройки</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">Выйти</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        <!-- Поиск и фильтры -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h3 class="h5 mb-0"><i class="bi bi-search me-2"></i>Поиск и фильтрация багов</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" id="searchInput" placeholder="Введите ключевые слова, ID бага или описание...">
+                            <button class="btn btn-primary" id="searchBtn">
+                                <i class="bi bi-search"></i> Найти
+                            </button>
+                            <button class="btn btn-outline-secondary" id="clearSearchBtn">
+                                <i class="bi bi-x-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-success w-100" id="newBugBtn">
+                            <i class="bi bi-plus-circle me-1"></i> Создать новый баг
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-2">
+                    <div class="col-md-3">
+                        <select class="form-select" id="statusFilter">
+                            <option value="">Все статусы</option>
+                            <option value="Открыт">Открыт</option>
+                            <option value="В работе">В работе</option>
+                            <option value="Исправлен">Исправлен</option>
+                            <option value="Закрыт">Закрыт</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="priorityFilter">
+                            <option value="">Все приоритеты</option>
+                            <option value="critical">Критический</option>
+                            <option value="high">Высокий</option>
+                            <option value="medium">Средний</option>
+                            <option value="low">Низкий</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="projectFilter">
+                            <option value="">Все проекты</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-secondary w-100" id="applyFiltersBtn">
+                            <i class="bi bi-funnel me-1"></i> Применить фильтры
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-3" id="searchStats">
+                    <span class="badge bg-info">Всего багов: <span id="totalBugs">0</span></span>
+                    <span class="badge bg-success ms-2">Отображается: <span id="shownBugs">0</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Список багов -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h3 class="h5 mb-0">Список багов</h3>
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-secondary" id="exportBtn">
+                        <i class="bi bi-download me-1"></i> Экспорт
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary" id="refreshBtn">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div id="bugsList" class="p-3">
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-hourglass-split display-4"></i>
+                        <p class="mt-3">Загрузка списка багов...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Модальное окно редактирования -->
+        <div class="modal fade" id="editBugModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Редактирование бага</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editBugForm">
+                            <input type="hidden" id="editBugId">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        <label class="form-label">Заголовок *</label>
+                                        <input type="text" class="form-control" id="editTitle" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">ID бага</label>
+                                        <input type="text" class="form-control" id="editBugIdentifier" readonly>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Описание *</label>
+                                <textarea class="form-control" id="editDescription" rows="4" required></textarea>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Проект</label>
+                                        <select class="form-select" id="editProject">
+                                            <option value="">Выберите проект</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Статус</label>
+                                        <select class="form-select" id="editStatus">
+                                            <option value="1">Открыт</option>
+                                            <option value="2">В работе</option>
+                                            <option value="3">Исправлен</option>
+                                            <option value="4">Закрыт</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Приоритет *</label>
+                                        <select class="form-select" id="editPriority" required>
+                                            <option value="critical">Критический</option>
+                                            <option value="high">Высокий</option>
+                                            <option value="medium">Средний</option>
+                                            <option value="low">Низкий</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Назначить на</label>
+                                        <select class="form-select" id="editAssignee">
+                                            <option value="">Не назначено</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Комментарий к изменению</label>
+                                <textarea class="form-control" id="editComment" rows="2" placeholder="Опишите причину изменений..."></textarea>
+                            </div>
+                        </form>
+
+                        <!-- История изменений -->
+                        <div class="mt-4">
+                            <h6 class="border-bottom pb-2">История изменений</h6>
+                            <div id="bugHistory" style="max-height: 200px; overflow-y: auto;"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <button type="button" class="btn btn-danger" id="deleteBugBtn">Удалить</button>
+                        <button type="button" class="btn btn-primary" id="saveBugBtn">Сохранить изменения</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2023 BugTracker</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <address class="mb-0">
+                        Контакты: <a href="mailto:support@bugtracker.com" class="text-white">support@bugtracker.com</a>
+                    </address>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    $(document).ready(function() {
+        let allBugs = [];
+        let users = [];
+        let projects = [];
+
+        // Загрузка данных
+        loadData();
+
+        // Обработчики событий
+        $('#searchBtn').click(searchBugs);
+        $('#searchInput').on('keyup', function(e) {
+            if (e.key === 'Enter') searchBugs();
+        });
+        $('#clearSearchBtn').click(function() {
+            $('#searchInput').val('');
+            loadBugs();
+        });
+        $('#applyFiltersBtn').click(loadBugs);
+        $('#refreshBtn').click(loadData);
+        $('#newBugBtn').click(function() {
+            window.location.href = '/new-bug';
+        });
+
+        $('#saveBugBtn').click(saveBug);
+        $('#deleteBugBtn').click(deleteBug);
+
+        async function loadData() {
+            try {
+                // Загружаем справочные данные
+                const response = await fetch('/api/data');
+                const data = await response.json();
+
+                if (data.success) {
+                    users = data.data.users;
+                    projects = data.data.projects;
+
+                    // Заполняем фильтр проектов
+                    const projectFilter = $('#projectFilter');
+                    projectFilter.empty().append('<option value="">Все проекты</option>');
+                    projects.forEach(project => {
+                        projectFilter.append(`<option value="${project.name}">${project.name}</option>`);
+                    });
+
+                    // Заполняем выпадающий список исполнителей в модалке
+                    const assigneeSelect = $('#editAssignee');
+                    assigneeSelect.empty().append('<option value="">Не назначено</option>');
+                    users.forEach(user => {
+                        assigneeSelect.append(`<option value="${user.id}">${user.full_name} (${user.position})</option>`);
+                    });
+
+                    // Заполняем выпадающий список проектов в модалке
+                    const projectSelect = $('#editProject');
+                    projectSelect.empty().append('<option value="">Выберите проект</option>');
+                    projects.forEach(project => {
+                        projectSelect.append(`<option value="${project.id}">${project.name}</option>`);
+                    });
+
+                    // Загружаем баги
+                    await loadBugs();
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                showNotification('Ошибка загрузки данных', 'danger');
+            }
+        }
+
+        async function loadBugs() {
+            try {
+                const params = new URLSearchParams();
+
+                const status = $('#statusFilter').val();
+                const priority = $('#priorityFilter').val();
+                const project = $('#projectFilter').val();
+                const search = $('#searchInput').val();
+
+                if (status) params.append('status', status);
+                if (priority) params.append('priority', priority);
+                if (project) params.append('project', project);
+                if (search) params.append('search', search);
+
+                const response = await fetch(`/api/bugs?${params}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    allBugs = data.bugs;
+                    renderBugs(allBugs);
+                    updateStats();
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки багов:', error);
+                showNotification('Ошибка загрузки списка багов', 'danger');
+            }
+        }
+
+        function renderBugs(bugs) {
+            const bugsList = $('#bugsList');
+
+            if (bugs.length === 0) {
+                bugsList.html(`
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-inbox display-4"></i>
+                        <p class="mt-3">Баги не найдены</p>
+                    </div>
+                `);
+                return;
+            }
+
+            let html = '<div class="row g-3">';
+
+            bugs.forEach(bug => {
+                const priorityBadge = getPriorityBadge(bug.priority);
+                const searchTerm = $('#searchInput').val();
+                let title = bug.title;
+
+                // Подсветка результатов поиска
+                if (searchTerm) {
+                    const regex = new RegExp(`(${searchTerm})`, 'gi');
+                    title = title.replace(regex, '<span class="search-highlight">$1</span>');
+                }
+
+                html += `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card bug-card h-100" data-bug-id="${bug.id}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title mb-0 flex-grow-1">
+                                        <a href="#" class="text-decoration-none text-dark view-bug" data-bug-id="${bug.id}">
+                                            ${title}
+                                        </a>
+                                    </h6>
+                                    <button class="btn btn-sm btn-outline-primary edit-bug-btn" data-bug-id="${bug.id}">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge ${priorityBadge.class}">${priorityBadge.text}</span>
+                                    <span class="badge bg-${bug.status_color} status-badge">${bug.status_name}</span>
+                                </div>
+
+                                <p class="card-text small text-muted mb-2">
+                                    ${bug.description.substring(0, 100)}${bug.description.length > 100 ? '...' : ''}
+                                </p>
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="bi bi-person"></i> ${bug.created_by_name || 'Неизвестно'}
+                                    </small>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar"></i> ${formatDate(bug.created_at)}
+                                    </small>
+                                </div>
+
+                                <div class="mt-2">
+                                    <span class="badge bg-secondary">${bug.bug_id}</span>
+                                    ${bug.project_name ? `<span class="badge bg-info ms-1">${bug.project_name}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            bugsList.html(html);
+
+            // Обработчики для карточек
+            $('.view-bug').click(function(e) {
+                e.preventDefault();
+                const bugId = $(this).data('bug-id');
+                viewBugDetails(bugId);
+            });
+
+            $('.edit-bug-btn').click(function(e) {
+                e.stopPropagation();
+                const bugId = $(this).data('bug-id');
+                editBug(bugId);
+            });
+        }
+
+        async function searchBugs() {
+            const searchTerm = $('#searchInput').val().trim();
+            if (searchTerm) {
+                try {
+                    const response = await fetch(`/api/search?q=${encodeURIComponent(searchTerm)}`);
+                    const data = await response.json();
+
+                    if (data.success) {
+                        allBugs = data.results;
+                        renderBugs(allBugs);
+                        updateStats();
+                        showNotification(`Найдено ${data.results.length} багов`, 'info');
+                    }
+                } catch (error) {
+                    console.error('Ошибка поиска:', error);
+                }
+            } else {
+                loadBugs();
+            }
+        }
+
+        async function editBug(bugId) {
+            try {
+                const response = await fetch(`/api/bugs/${bugId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const bug = data.bug;
+
+                    // Заполняем форму
+                    $('#editBugId').val(bug.id);
+                    $('#editBugIdentifier').val(bug.bug_id);
+                    $('#editTitle').val(bug.title);
+                    $('#editDescription').val(bug.description);
+                    $('#editProject').val(bug.project_id || '');
+                    $('#editStatus').val(bug.status_id || 1);
+                    $('#editPriority').val(bug.priority);
+                    $('#editAssignee').val(bug.assigned_to || '');
+
+                    // Показываем историю
+                    showBugHistory(data.activities);
+
+                    // Показываем модальное окно
+                    const modal = new bootstrap.Modal(document.getElementById('editBugModal'));
+                    modal.show();
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки бага:', error);
+                showNotification('Ошибка загрузки данных бага', 'danger');
+            }
+        }
+
+        async function saveBug() {
+            const bugId = $('#editBugId').val();
+            const comment = $('#editComment').val();
+
+            const bugData = {
+                title: $('#editTitle').val(),
+                description: $('#editDescription').val(),
+                project_id: $('#editProject').val() || null,
+                status_id: parseInt($('#editStatus').val()),
+                priority: $('#editPriority').val(),
+                assigned_to: $('#editAssignee').val() || null
+            };
+
+            try {
+                const response = await fetch(`/api/bugs/${bugId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(bugData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showNotification('Изменения сохранены успешно', 'success');
+                    $('#editBugModal').modal('hide');
+                    loadBugs();
+                } else {
+                    showNotification(data.error || 'Ошибка сохранения', 'danger');
+                }
+            } catch (error) {
+                console.error('Ошибка сохранения:', error);
+                showNotification('Ошибка сохранения изменений', 'danger');
+            }
+        }
+
+        async function deleteBug() {
+            const bugId = $('#editBugId').val();
+            const bugIdentifier = $('#editBugIdentifier').val();
+
+            if (confirm(`Вы уверены, что хотите удалить баг ${bugIdentifier}?`)) {
+                try {
+                    // В реальном приложении здесь будет DELETE запрос к API
+                    // await fetch(`/api/bugs/${bugId}`, { method: 'DELETE' });
+
+                    showNotification('Функция удаления в разработке', 'info');
+                    $('#editBugModal').modal('hide');
+                } catch (error) {
+                    console.error('Ошибка удаления:', error);
+                    showNotification('Ошибка удаления бага', 'danger');
+                }
+            }
+        }
+
+        function showBugHistory(activities) {
+            const historyDiv = $('#bugHistory');
+            let html = '';
+
+            if (activities && activities.length > 0) {
+                activities.forEach(activity => {
+                    html += `
+                        <div class="border-bottom py-2">
+                            <div class="d-flex justify-content-between">
+                                <small><strong>${activity.user_name || 'Система'}</strong></small>
+                                <small class="text-muted">${formatDateTime(activity.created_at)}</small>
+                            </div>
+                            <div class="small">
+                                <span class="badge bg-info">${activity.action}</span>
+                                <span class="ms-2">${activity.details || ''}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                html = '<div class="text-muted text-center py-3">История изменений отсутствует</div>';
+            }
+
+            historyDiv.html(html);
+        }
+
+        function updateStats() {
+            $('#totalBugs').text(allBugs.length);
+            $('#shownBugs').text(allBugs.length);
+        }
+
+        function getPriorityBadge(priority) {
+            const badges = {
+                'critical': { class: 'bg-danger', text: 'Критический' },
+                'high': { class: 'bg-warning text-dark', text: 'Высокий' },
+                'medium': { class: 'bg-info', text: 'Средний' },
+                'low': { class: 'bg-success', text: 'Низкий' }
+            };
+            return badges[priority] || { class: 'bg-secondary', text: 'Неизвестно' };
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ru-RU');
+        }
+
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('ru-RU');
+        }
+
+        function showNotification(message, type = 'info') {
+            const alert = $(`
+                <div class="alert alert-${type} alert-dismissible fade show position-fixed"
+                     style="top: 20px; right: 20px; z-index: 1050; min-width: 300px;">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `);
+
+            $('body').append(alert);
+
+            setTimeout(() => {
+                alert.alert('close');
+            }, 5000);
+        }
+    });
+    </script>
+</body>
+</html>
