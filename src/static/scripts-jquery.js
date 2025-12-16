@@ -10,6 +10,10 @@ $(document).ready(function() {
     initTooltips();
     initBulkActions();
     initSystemFunctions();
+    $(document).on('click', '.logout-btn, #logoutBtn', function(e) {
+            e.preventDefault();
+            logoutUser();
+        });
     
     // Глобальные переменные для состояния приложения
     window.bugTrackerState = {
@@ -1307,3 +1311,42 @@ function parseDate(dateString) {
 $(document).ready(function() {
     initAnimations();
 });
+
+async function logoutUser() {
+        try {
+            // Показываем подтверждение
+            if (!confirm('Вы действительно хотите выйти из системы?')) {
+                return;
+            }
+
+            // Отправляем запрос на выход
+            const response = await fetch('/api/auth/logout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Показываем уведомление об успешном выходе
+                showNotification(data.message || 'Выход выполнен успешно', 'success');
+
+                // Редирект на страницу входа через 1 секунду
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 1000);
+            } else {
+                showNotification(data.error || 'Ошибка выхода', 'danger');
+            }
+        } catch (error) {
+            console.error('Ошибка выхода:', error);
+            showNotification('Ошибка соединения с сервером', 'danger');
+
+            // Если произошла ошибка, все равно перенаправляем на страницу входа
+            setTimeout(() => {
+                window.location.href = '/login';
+            }, 1500);
+        }
+    }

@@ -1,5 +1,8 @@
-from flask import Flask, render_template, request, jsonify, send_from_directory
+from functools import wraps
+
+from flask import Flask, render_template, request, jsonify, send_from_directory, redirect, url_for, make_response
 from database import BugTrackerDB
+from auth import auth_bp
 import json
 import os
 from datetime import datetime
@@ -7,7 +10,60 @@ from datetime import datetime
 app = Flask(__name__, template_folder='.')
 db = BugTrackerDB()
 
+# Регистрируем blueprint аутентификации
+app.register_blueprint(auth_bp)
 
+
+# Декоратор для защиты маршрутов
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        session_token = request.cookies.get('session_token')
+
+        if not session_token:
+            return redirect(url_for('login_page'))
+
+        user = db.validate_session(session_token)
+
+        if not user:
+            response = redirect(url_for('login_page'))
+            response.set_cookie('session_token', '', expires=0)
+            return response
+
+        return f(*args, **kwargs)
+
+    return decorated_function
+
+
+# Декоратор для API endpoints
+def api_login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        session_token = request.cookies.get('session_token')
+
+        if not session_token:
+            return jsonify({'success': False, 'error': 'Требуется аутентификация'}), 401
+
+        user = db.validate_session(session_token)
+
+        if not user:
+            return jsonify({'success': False, 'error': 'Сессия истекла'}), 401
+
+        return f(*args, **kwargs)
+
+    return decorated_function
+
+
+# Страница входа
+@app.route('/login')
+def login_page():
+    return render_template('login.html')
+
+
+# Страница регистрации
+@app.route('/register')
+def register_page():
+    return render_template('register.html')
 @app.route('/')
 @app.route('/index')
 def index():
@@ -15,6 +71,7 @@ def index():
 
 
 @app.route('/bugs')
+@login_required
 def bugs_page():
     return render_template('bugs.html')
 
@@ -25,11 +82,13 @@ def new_bug_page():
 
 
 @app.route('/profile')
+@login_required
 def profile_page():
     return render_template('profile.html')
 
 
 @app.route('/reports')
+@login_required
 def reports_page():
     return render_template('reports.html')
 
@@ -200,6 +259,24 @@ def update_user_profile(user_id):
         return jsonify({'success': True})
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@app.route('/api/auth/logout', methods=['POST'])
+def logout():
+    session_token = request.cookies.get('session_token')
+
+    if session_token:
+        db.delete_session(session_token)
+
+    response = make_response(jsonify({
+        'success': True,
+        'message': 'Выход выполнен успешно'
+    }))
+
+    # Удаляем cookie с токеном сессии
+    response.set_cookie('session_token', '', expires=0, httponly=True, secure=False, samesite='Strict')
+
+    return response
 
 
 if __name__ == '__main__':

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в систему - BugTracker</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .login-header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .login-body {
+            padding: 30px;
+        }
+        .form-floating {
+            margin-bottom: 20px;
+        }
+        .btn-login {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            border: none;
+            color: white;
+            padding: 12px;
+            font-weight: 600;
+        }
+        .btn-login:hover {
+            opacity: 0.9;
+            color: white;
+        }
+        .login-links {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .login-links a {
+            text-decoration: none;
+        }
+        .error-message {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="mb-3">
+                    <i class="bi bi-bug-fill" style="font-size: 3rem;"></i>
+                </div>
+                <h2>BugTracker</h2>
+                <p class="mb-0 opacity-75">Система учета ошибок</p>
+            </div>
+
+            <div class="login-body">
+                <div class="alert alert-danger error-message" id="errorAlert" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <span id="errorText"></span>
+                </div>
+
+                <form id="loginForm">
+                    <div class="form-floating">
+                        <input type="text" class="form-control" id="username"
+                               placeholder="Введите имя пользователя" required>
+                        <label for="username">
+                            <i class="bi bi-person me-2"></i>Имя пользователя или Email
+                        </label>
+                    </div>
+
+                    <div class="form-floating mb-4">
+                        <input type="password" class="form-control" id="password"
+                               placeholder="Введите пароль" required>
+                        <label for="password">
+                            <i class="bi bi-lock me-2"></i>Пароль
+                        </label>
+                        <div class="form-text text-end">
+                            <a href="#" class="text-decoration-none" id="forgotPassword">Забыли пароль?</a>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="rememberMe">
+                        <label class="form-check-label" for="rememberMe">Запомнить меня</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-login w-100" id="loginBtn">
+                        <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                        <span>Войти в систему</span>
+                    </button>
+                </form>
+
+                <div class="login-links">
+                    <div class="mb-3">
+                        <a href="/register" class="text-decoration-none">Создать новый аккаунт</a>
+                    </div>
+                    <div>
+                        <a href="/" class="text-decoration-none">
+                            <i class="bi bi-arrow-left"></i> Вернуться на главную
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно восстановления пароля -->
+    <div class="modal fade" id="resetPasswordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Восстановление пароля</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="resetPasswordForm">
+                        <div class="mb-3">
+                            <label for="resetEmail" class="form-label">Email адрес</label>
+                            <input type="email" class="form-control" id="resetEmail" required>
+                            <div class="form-text">На указанный email будет отправлена ссылка для восстановления пароля</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="button" class="btn btn-primary" id="sendResetLink">Отправить ссылку</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+    $(document).ready(function() {
+        // Проверяем, не авторизован ли уже пользователь
+        checkAuthStatus();
+
+        // Обработчики событий
+        $('#loginForm').submit(handleLogin);
+        $('#forgotPassword').click(function(e) {
+            e.preventDefault();
+            $('#resetPasswordModal').modal('show');
+        });
+        $('#sendResetLink').click(handlePasswordReset);
+
+        // Автозаполнение для демо
+        $('#username').val('admin');
+        $('#password').val('admin123');
+
+        async function checkAuthStatus() {
+            try {
+                const response = await fetch('/api/auth/check');
+                const data = await response.json();
+
+                if (data.success && data.authenticated) {
+                    // Если уже авторизован, перенаправляем на главную
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                // Пользователь не авторизован
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+
+            const username = $('#username').val();
+            const password = $('#password').val();
+
+            // Валидация
+            if (!username || !password) {
+                showError('Пожалуйста, заполните все поля');
+                return;
+            }
+
+            // Показываем индикатор загрузки
+            const loginBtn = $('#loginBtn');
+            const spinner = loginBtn.find('.spinner-border');
+            const btnText = loginBtn.find('span:not(.spinner-border)');
+
+            btnText.text('Вход...');
+            spinner.removeClass('d-none');
+            loginBtn.prop('disabled', true);
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Успешный вход
+                    showSuccess('Вход выполнен успешно!');
+
+                    // Редирект через 1 секунду
+                    setTimeout(() => {
+                        // Проверяем, откуда пришел пользователь
+                        const urlParams = new URLSearchParams(window.location.search);
+                        const redirectTo = urlParams.get('redirect') || '/';
+                        window.location.href = redirectTo;
+                    }, 1000);
+                } else {
+                    showError(data.error || 'Ошибка входа');
+                    loginBtn.prop('disabled', false);
+                    spinner.addClass('d-none');
+                    btnText.text('Войти в систему');
+                }
+            } catch (error) {
+                console.error('Ошибка входа:', error);
+                showError('Ошибка соединения с сервером');
+                loginBtn.prop('disabled', false);
+                spinner.addClass('d-none');
+                btnText.text('Войти в систему');
+            }
+        }
+
+        async function handlePasswordReset() {
+            const email = $('#resetEmail').val();
+
+            if (!email) {
+                showError('Пожалуйста, введите email адрес');
+                return;
+            }
+
+            // В реальном приложении здесь будет отправка письма
+            showSuccess(`Ссылка для восстановления пароля отправлена на ${email} (демо)`);
+            $('#resetPasswordModal').modal('hide');
+            $('#resetEmail').val('');
+        }
+
+        function showError(message) {
+            const errorAlert = $('#errorAlert');
+            const errorText = $('#errorText');
+
+            errorText.text(message);
+            errorAlert.fadeIn();
+
+            setTimeout(() => {
+                errorAlert.fadeOut();
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            // Создаем временное уведомление об успехе
+            const successAlert = $(`
+                <div class="alert alert-success alert-dismissible fade show position-fixed"
+                     style="top: 20px; right: 20px; z-index: 1050; min-width: 300px;">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `);
+
+            $('body').append(successAlert);
+
+            setTimeout(() => {
+                successAlert.alert('close');
+            }, 3000);
+        }
+    });
+    </script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 import sqlite3
 from datetime import datetime
+import hashlib
+import secrets
 
 
 class BugTrackerDB:
@@ -12,20 +14,36 @@ class BugTrackerDB:
     def create_tables(self):
         cursor = self.conn.cursor()
 
-        # Таблица пользователей
         cursor.execute('''
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT UNIQUE NOT NULL,
-                email TEXT UNIQUE NOT NULL,
-                full_name TEXT NOT NULL,
-                position TEXT,
-                department TEXT,
-                phone TEXT,
-                bio TEXT,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )
-        ''')
+                    CREATE TABLE IF NOT EXISTS users (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        username TEXT UNIQUE NOT NULL,
+                        email TEXT UNIQUE NOT NULL,
+                        password_hash TEXT NOT NULL,
+                        salt TEXT NOT NULL,
+                        full_name TEXT NOT NULL,
+                        position TEXT,
+                        department TEXT,
+                        phone TEXT,
+                        bio TEXT,
+                        role TEXT DEFAULT 'user',
+                        is_active INTEGER DEFAULT 1,
+                        last_login TIMESTAMP,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    )
+                ''')
+
+        # Таблица сессий
+        cursor.execute('''
+                   CREATE TABLE IF NOT EXISTS sessions (
+                       id INTEGER PRIMARY KEY AUTOINCREMENT,
+                       user_id INTEGER NOT NULL,
+                       session_token TEXT UNIQUE NOT NULL,
+                       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                       expires_at TIMESTAMP NOT NULL,
+                       FOREIGN KEY (user_id) REFERENCES users (id)
+                   )
+               ''')
 
         # Таблица проектов
         cursor.execute('''
@@ -146,6 +164,154 @@ class BugTrackerDB:
 
         self.conn.commit()
 
+    def hash_password(self, password, salt=None):
+        """Хеширование пароля с солью"""
+        if salt is None:
+            salt = secrets.token_hex(16)
+        password_hash = hashlib.pbkdf2_hmac(
+            'sha256',
+            password.encode('utf-8'),
+            salt.encode('utf-8'),
+            100000
+        ).hex()
+        return password_hash, salt
+
+    def verify_password(self, password, password_hash, salt):
+        """Проверка пароля"""
+        test_hash, _ = self.hash_password(password, salt)
+        return test_hash == password_hash
+
+    def create_user(self, username, email, password, full_name, **kwargs):
+        """Создание нового пользователя"""
+        cursor = self.conn.cursor()
+
+        # Проверяем, существует ли пользователь
+        cursor.execute('SELECT id FROM users WHERE username = ? OR email = ?', (username, email))
+        if cursor.fetchone():
+            return None
+
+        # Хешируем пароль
+        password_hash, salt = self.hash_password(password)
+
+        cursor.execute('''
+            INSERT INTO users 
+            (username, email, password_hash, salt, full_name, position, department, phone, bio, role)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (
+            username,
+            email,
+            password_hash,
+            salt,
+            full_name,
+            kwargs.get('position'),
+            kwargs.get('department'),
+            kwargs.get('phone'),
+            kwargs.get('bio'),
+            kwargs.get('role', 'user')
+        ))
+
+        user_id = cursor.lastrowid
+        self.conn.commit()
+        return user_id
+
+    def authenticate_user(self, username, password):
+        """Аутентификация пользователя"""
+        cursor = self.conn.cursor()
+
+        cursor.execute('''
+            SELECT id, username, password_hash, salt, full_name, role, is_active
+            FROM users 
+            WHERE username = ? OR email = ?
+        ''', (username, username))
+
+        user = cursor.fetchone()
+
+        if not user:
+            return None
+
+        if not user['is_active']:
+            return None
+
+        if self.verify_password(password, user['password_hash'], user['salt']):
+            # Обновляем время последнего входа
+            cursor.execute('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = ?', (user['id'],))
+            self.conn.commit()
+
+            return {
+                'id': user['id'],
+                'username': user['username'],
+                'full_name': user['full_name'],
+                'role': user['role']
+            }
+
+        return None
+
+    def create_session(self, user_id, duration_hours=24):
+        """Создание сессии"""
+        cursor = self.conn.cursor()
+
+        # Удаляем старые сессии
+        cursor.execute('DELETE FROM sessions WHERE user_id = ? OR expires_at < CURRENT_TIMESTAMP', (user_id,))
+
+        # Создаем новую сессию
+        session_token = secrets.token_urlsafe(64)
+        expires_at = datetime.now().timestamp() + (duration_hours * 3600)
+
+        cursor.execute('''
+            INSERT INTO sessions (user_id, session_token, expires_at)
+            VALUES (?, ?, datetime(?, 'unixepoch'))
+        ''', (user_id, session_token, expires_at))
+
+        self.conn.commit()
+        return session_token
+
+    def validate_session(self, session_token):
+        """Проверка валидности сессии"""
+        cursor = self.conn.cursor()
+
+        cursor.execute('''
+            SELECT s.*, u.username, u.full_name, u.role
+            FROM sessions s
+            JOIN users u ON s.user_id = u.id
+            WHERE s.session_token = ? 
+            AND s.expires_at > CURRENT_TIMESTAMP
+            AND u.is_active = 1
+        ''', (session_token,))
+
+        session = cursor.fetchone()
+
+        if session:
+            # Обновляем время истечения сессии
+            new_expires_at = datetime.now().timestamp() + (24 * 3600)
+            cursor.execute('''
+                UPDATE sessions 
+                SET expires_at = datetime(?, 'unixepoch')
+                WHERE id = ?
+            ''', (new_expires_at, session['id']))
+            self.conn.commit()
+
+            return {
+                'user_id': session['user_id'],
+                'username': session['username'],
+                'full_name': session['full_name'],
+                'role': session['role']
+            }
+
+        return None
+
+    def delete_session(self, session_token):
+        """Удаление сессии"""
+        cursor = self.conn.cursor()
+        cursor.execute('DELETE FROM sessions WHERE session_token = ?', (session_token,))
+        self.conn.commit()
+
+    def get_user_by_id(self, user_id):
+        """Получение пользователя по ID"""
+        cursor = self.conn.cursor()
+        cursor.execute('SELECT * FROM users WHERE id = ?', (user_id,))
+        user = cursor.fetchone()
+        return dict(user) if user else None
+
     def insert_sample_data(self):
         cursor = self.conn.cursor()
 
@@ -154,20 +320,43 @@ class BugTrackerDB:
         if cursor.fetchone()[0] == 0:
             # Добавляем пользователей
             users = [
-                ('admin', 'admin@bugtracker.com', 'Иванов Алексей', 'Frontend разработчик', 'Разработка',
-                 '+7 (123) 456-78-90', 'Специализируюсь на frontend разработке'),
-                ('user1', 'petrova@bugtracker.com', 'Петрова Мария', 'Backend разработчик', 'Разработка',
-                 '+7 (123) 456-78-91', 'Backend разработчик с опытом работы 4 года'),
-                ('user2', 'sidorov@bugtracker.com', 'Сидоров Владимир', 'Тестировщик', 'QA', '+7 (123) 456-78-92',
-                 'QA инженер, ответственный за тестирование'),
-                ('user3', 'kozlov@bugtracker.com', 'Козлов Евгений', 'DevOps инженер', 'DevOps', '+7 (123) 456-78-93',
-                 'Отвечаю за инфраструктуру и CI/CD')
+                {
+                    'username': 'admin',
+                    'email': 'admin@bugtracker.com',
+                    'password': 'admin123',
+                    'full_name': 'Иванов Алексей',
+                    'position': 'Frontend разработчик',
+                    'department': 'Разработка',
+                    'phone': '+7 (123) 456-78-90',
+                    'bio': 'Главный разработчик системы',
+                    'role': 'admin'
+                },
+                {
+                    'username': 'developer1',
+                    'email': 'petrova@bugtracker.com',
+                    'password': 'dev123',
+                    'full_name': 'Петрова Мария',
+                    'position': 'Backend разработчик',
+                    'department': 'Разработка',
+                    'phone': '+7 (123) 456-78-91',
+                    'bio': 'Backend разработчик с опытом работы 4 года',
+                    'role': 'user'
+                },
+                {
+                    'username': 'tester1',
+                    'email': 'sidorov@bugtracker.com',
+                    'password': 'test123',
+                    'full_name': 'Сидоров Владимир',
+                    'position': 'Тестировщик',
+                    'department': 'QA',
+                    'phone': '+7 (123) 456-78-92',
+                    'bio': 'QA инженер, ответственный за тестирование',
+                    'role': 'user'
+                }
             ]
 
-            cursor.executemany('''
-                INSERT INTO users (username, email, full_name, position, department, phone, bio)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            ''', users)
+            for user_data in users:
+                self.create_user(**user_data)
 
             # Добавляем проекты
             projects = [
@@ -824,7 +1013,7 @@ class BugTrackerDB:
 
         if avg_time and avg_time <= 2:
             achievements.append({
-                'name': 'Скорострел',
+                'name': 'Спринтер',
                 'description': f'Среднее время исправления: {avg_time} дней',
                 'icon': 'bi-lightning',
                 'color': 'success'
